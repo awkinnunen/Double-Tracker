@@ -1,0 +1,40 @@
+.dt-spectrum{{{cns}}}{--bass:#007d70;--hf:#c54808;--bar:#757b7f;--plate:#f2e7d8;--ink:#080806;--cap:20px;--grip:linear-gradient(145deg,#494949,#151516 83%);--shadow:inset 0 1px 2px #ffffff38,0 1px 1px #0008,0 3px 4px #0003;background:var(--plate);color:var(--ink);font:700 16px/1.2 Arial,sans-serif;user-select:none;border-radius:0 0 12px 12px}
+.dt-spectrum{{{cns}}} *{box-sizing:border-box}
+.dt-spectrum{{{cns}}} .dt-row{display:grid;grid-template-columns:minmax(0,1fr) auto 74px;align-items:center;margin:0 1.5%;gap:12px;padding:8px 1%;font-size:15px;border-top:1px solid currentColor}
+.dt-spectrum{{{cns}}} .dt-split{display:grid;align-items:center;grid-template-columns:1fr 1fr;row-gap:2px;white-space:nowrap;min-width:0}
+.dt-spectrum{{{cns}}} .dt-split>div.dt-high{grid-column:2;grid-row:1}
+.dt-spectrum{{{cns}}} .dt-split output{display:inline;margin-left:.5em;color:var(--hue);font:inherit;font-variant-numeric:tabular-nums;letter-spacing:inherit}
+.dt-spectrum{{{cns}}} .dt-gain{display:grid;text-align:center;align-content:center}
+.dt-spectrum{{{cns}}} .dt-low{--hue:var(--bass)}
+.dt-spectrum{{{cns}}} .dt-high{--hue:var(--hf);text-align:right}
+.dt-spectrum{{{cns}}} .dt-scale{grid-column:1/3;grid-row:2;margin:0 14px;position:relative;height:54px;touch-action:none;cursor:ew-resize}
+.dt-spectrum{{{cns}}} .dt-line{position:absolute;inset:22px 0 auto;height:6px;border-radius:4px;background:linear-gradient(to right,var(--bass) var(--lo),var(--bar) var(--lo),var(--bar) var(--hi),var(--hf) var(--hi))}
+.dt-spectrum{{{cns}}} .dt-range{position:absolute;top:0;left:var(--lo);right:calc(100% - var(--hi));text-align:center;color:inherit;font:700 11px/14px Arial;letter-spacing:.14em}
+.dt-spectrum{{{cns}}} .dt-grip{position:absolute;top:25px;left:var(--lo);width:36px;height:40px;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:8px}
+.dt-spectrum{{{cns}}} .dt-grip.dt-high{left:var(--hi)}
+.dt-spectrum{{{cns}}} .dt-grip::before{content:"";width:var(--cap);height:var(--cap);border:3px solid var(--hue);background:var(--grip);border-radius:50%;box-sizing:border-box;box-shadow:var(--shadow)}
+.dt-spectrum{{{cns}}} .dt-grip:hover::before,.dt-spectrum{{{cns}}} .dt-grip:active::before{filter:brightness(1.45)}
+.dt-spectrum{{{cns}}} .dt-grip:focus-visible{outline:2px solid var(--hue)}
+.dt-spectrum{{{cns}}} .dt-scale i{position:absolute;top:40px;transform:translateX(-50%);font:normal 11px/14px Arial;color:var(--ink);pointer-events:none}
+.dt-spectrum{{{cns}}} .dt-scale i::before{content:"";position:absolute;bottom:100%;left:50%;width:1px;height:5px;background:currentColor}
+.dt-spectrum{{{cns}}} .dt-scale i[class]{font-weight:bold;color:var(--hue)}
+.dt-spectrum{{{cns}}} .dt-scale i[class]::before{bottom:auto;top:-39px;left:calc(50% - 5px);border:5px solid transparent;border-top:7px solid currentColor;border-bottom:0;background:none;width:0;height:0}
+.dt-spectrum{{{cns}}} .dt-fix-label output{display:block;color:var(--hf);font:700 14px/17px Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap}
+.dt-spectrum{{{cns}}} .dt-pot{position:relative;width:100%;cursor:ns-resize;touch-action:none;border-radius:12px}
+.dt-spectrum{{{cns}}} .dt-pot:focus-visible{outline:2px solid var(--hf);outline-offset:3px}
+.dt-spectrum{{{cns}}} .dt-pot svg{width:100%;height:auto;display:block}
+.dt-spectrum{{{cns}}} .dt-arc{stroke:var(--hf)}
+.dt-spectrum{{{cns}}} .dt-dial{position:absolute;top:52.3%;left:50%;width:68%;aspect-ratio:1;transform:translate(-50%,-50%);background:linear-gradient(155deg,#ffffff33,#000b 86%),repeating-conic-gradient(#282828 0deg,#4b4b4b 1deg,#353535 2deg);box-shadow:inset 0 0 0 1px #141414,0 .25em .42em #21160748;border-radius:50%}
+.dt-spectrum{{{cns}}} .dt-dial::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(ellipse at 28% 7%,#3e3d3c,#262626 49%,#151515 100%);box-shadow:inset 0 1px 1px #ffffff4a,inset 0 -2px 3px #000,0 1px 3px #0009}
+.dt-spectrum{{{cns}}} .dt-dial i{display:block;position:absolute;inset:0;transform:rotate(var(--angle))}
+.dt-spectrum{{{cns}}} .dt-dial i::before{content:"";position:absolute;left:47.5%;width:5%;top:5%;height:43%;border-radius:8px;background:#fff7e8;box-shadow:0 1px 3px #0008}
+.dt-spectrum{{{cns}}} .dt-channels{display:grid;gap:.45em;font-size:14px;padding:6px 0 6px 12px;border-left:1px solid var(--bar)}
+.dt-spectrum{{{cns}}} .dt-channels div{display:flex;align-items:baseline;gap:.65em;justify-content:space-between}
+.dt-spectrum{{{cns}}} .dt-channels output{font:inherit;font-variant-numeric:tabular-nums;letter-spacing:inherit;min-width:5.15em;text-align:right}
+.dt-spectrum{{{cns}}} .dt-channels div:first-child output{color:var(--bass)}
+.dt-spectrum{{{cns}}} .dt-channels div:last-child output{color:var(--hf)}
+.dt-spectrum{{{cns}}} .dt-bass-off .dt-grip.dt-low,.dt-spectrum{{{cns}}} .dt-hf-off .dt-grip.dt-high{--hue:var(--bar)}
+.dt-spectrum{{{cns}}} .dt-hf-off .dt-gain,.dt-spectrum{{{cns}}} .dt-hf-off .dt-channels{opacity:.52}
+.dt-spectrum{{{cns}}} [aria-disabled=true]{cursor:default}
+.dt-spectrum{{{cns}}} .dt-bypass{opacity:.68}
+.dt-spectrum{{{cns}}} .dt-scale i[data-minor]{display:none}

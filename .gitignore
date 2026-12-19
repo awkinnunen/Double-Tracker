@@ -1,0 +1,9 @@
+/build/
+/vendor/
+/dist/
+/dwarf/results/
+/dwarf/build/
+/web/dist/
+__pycache__/
+*.pyc
+.DS_Store

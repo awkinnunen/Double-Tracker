@@ -1,0 +1,44 @@
+.mod-pedal.dt-panel{{{cns}}}{width:752px;height:540px;position:relative;background:#f2e7d8;color:#0c0b09;border-radius:12px;box-shadow:inset 0 0 0 1px #442c1424,inset 0 0 20px #59300b0c;user-select:none;-webkit-user-select:none}
+.dt-panel{{{cns}}} .dt-face,.dt-panel{{{cns}}} .dt-face *{box-sizing:border-box}
+.dt-panel{{{cns}}} .dt-face{display:grid;grid-template-rows:40px 112px 145px 145px 98px;font:700 17px/1.1 "DejaVu Sans",Arial,sans-serif;letter-spacing:-.6px;color:#0c0b09;text-align:left}
+.dt-panel{{{cns}}} .dt-face button{appearance:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin:0;padding:0;border:none;background:none;box-shadow:none;color:inherit;font:inherit;letter-spacing:inherit;text-shadow:none;text-transform:none;touch-action:none}
+.dt-panel{{{cns}}} .dt-face button:focus-visible,.dt-panel{{{cns}}} .dt-knob:focus-visible{outline:2px solid #009887;outline-offset:1px}
+.dt-panel{{{cns}}} .dt-heading{display:flex;align-items:center;padding:0 16px 0 19px}
+.dt-panel{{{cns}}} .dt-brand{display:flex;flex:1;align-items:center;gap:8px;font-size:28px;letter-spacing:-1.6px;cursor:move;color:#080705}
+.dt-panel{{{cns}}} .dt-brand svg{width:44px;height:26px}
+.dt-panel{{{cns}}} .dt-heading .dt-enable{gap:7px;min-height:34px;font-size:16px}
+.dt-panel{{{cns}}} .dt-lamp{width:21px;height:21px;border-radius:50%;border:2px solid #003935;background:radial-gradient(#22ffde 5%,#00cbb0 35%,#006d63 76%);box-shadow:0 0 7px #00b69c40}
+.dt-panel{{{cns}}} .dt-lamp.off,.dt-panel{{{cns}}} .dt-off .dt-lamp{background:#374b47;box-shadow:inset 0 2px 6px #101e1c;border-color:#1b2926}
+.dt-panel{{{cns}}} .dt-display{display:grid;grid-template-columns:58px 1fr 192px;gap:8px;background:linear-gradient(125deg,#042824,#001c19 70%);box-shadow:inset 0 1px 5px #0007;border-radius:10px;margin:0 11px;padding:8px 11px;color:#fff4e3}
+.dt-panel{{{cns}}} .dt-legend{display:grid;grid-template-rows:1fr 1fr;align-items:center;font-size:14px;letter-spacing:-.55px;color:#19dfc5}
+.dt-panel{{{cns}}} .dt-legend span+span{color:#ff994b}
+.dt-panel{{{cns}}} .dt-scope{width:100%;height:96px;display:block}
+.dt-panel{{{cns}}} .dt-grid{stroke:#f3dec38a;stroke-width:1;stroke-dasharray:1.4 3}
+.dt-panel{{{cns}}} .dt-correlation{border-left:1.5px solid #fff4e3;margin:1px 2px 1px 1px;padding:0 3px 0 15px}
+.dt-panel{{{cns}}} .dt-correlation>div{display:flex;align-items:center;justify-content:space-between;font-size:16px;letter-spacing:-.55px}
+.dt-panel{{{cns}}} .dt-value{font-size:13px;font-variant-numeric:tabular-nums;color:#f6eadb}
+.dt-panel{{{cns}}} .dt-bar{position:relative;height:12px;border:1px solid #f6eadb;border-radius:4px;background:linear-gradient(95deg,#d97131,#3f625a 46%,#00bca5);margin:8px 0 4px}
+.dt-panel{{{cns}}} .dt-bar:before{content:"";position:absolute;left:50%;top:0;width:1px;height:100%;background:#fff9}
+.dt-panel{{{cns}}} .dt-bar span{position:absolute;height:19px;width:2px;left:50%;top:-4px;background:#fffcf0;box-shadow:0 0 3px #00241e;opacity:0}
+.dt-panel{{{cns}}} .dt-correlation .dt-numbers{font-size:13px;letter-spacing:0}
+.dt-panel{{{cns}}} .dt-correlation .dt-mono{display:flex;width:134px;height:27px;border:1.5px solid currentColor;border-radius:7px;margin:8px auto 0;font-size:14px;letter-spacing:-.2px}
+.dt-panel{{{cns}}} .dt-correlation .dt-mono[aria-pressed=true]{color:#062821;background:#3de1cc;border-color:#3de1cc}
+.dt-panel{{{cns}}} .dt-dials{margin:0 12px;display:grid;grid-template-columns:repeat(4,1fr);align-content:center;--tone:#e56721}
+.dt-panel{{{cns}}} .dt-field{border-top:1px solid #28251f;--tone:#009d8a}
+.dt-panel{{{cns}}} .dt-knob{display:grid;justify-items:center;align-content:center;position:relative;cursor:ns-resize;touch-action:none;border-radius:10px;gap:2px}
+.dt-panel{{{cns}}} .dt-knob *{pointer-events:none}
+.dt-panel{{{cns}}} .dt-knob output{display:block;color:inherit;font:inherit;letter-spacing:inherit;font-size:16px;font-variant-numeric:tabular-nums}
+.dt-panel{{{cns}}} .dt-rotary{position:relative;width:110px;height:96px}
+.dt-panel{{{cns}}} .dt-rotary svg{display:block;width:110px;height:96px}
+.dt-panel{{{cns}}} .dt-rotary .dt-sweep{stroke:var(--tone)}
+.dt-panel{{{cns}}} .dt-wheel{position:absolute;left:17px;top:17px;width:76px;height:76px;border-radius:50%;background:linear-gradient(155deg,#ffffff33,#000b 86%),repeating-conic-gradient(#282828 0deg,#4b4b4b 1deg,#353535 2deg);box-shadow:inset 0 0 0 1px #141414,0 5px 8px #21160748}
+.dt-panel{{{cns}}} .dt-wheel:before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(ellipse at 28% 7%,#424140,#282828 49%,#151515 100%);box-shadow:inset 0 1px 1px #ffffff4a,inset 0 -2px 3px #000,0 1px 3px #0009}
+.dt-panel{{{cns}}} .dt-wheel i{display:block;position:absolute;inset:0;transform:rotate(var(--angle))}
+.dt-panel{{{cns}}} .dt-wheel i:before{content:"";position:absolute;left:36px;width:4px;top:4px;height:32px;border-radius:8px;background:#fff7e8;box-shadow:0 1px 3px #0008}
+.dt-panel{{{cns}}} .dt-knob:hover .dt-wheel{filter:brightness(1.13)}
+.dt-panel{{{cns}}} .dt-knob:active output{color:var(--tone)}
+.dt-panel{{{cns}}} .dt-off .dt-display{filter:saturate(.25)}
+.dt-panel{{{cns}}} .dt-off .dt-dials{opacity:.68}
+.mod-pedal.dt-panel{{{cns}}} .mod-pedal-input{top:246px}
+.mod-pedal.dt-panel{{{cns}}} .mod-pedal-output{top:221px}
+.mod-pedal.dt-panel{{{cns}}} .mod-pedal-output .mod-output{margin-bottom:20px}

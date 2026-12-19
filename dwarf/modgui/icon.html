@@ -1,0 +1,40 @@
+<div class="mod-pedal dt-panel{{{cns}}}">
+  <div class="dt-face">
+    <div class="dt-heading">
+      <div class="dt-brand" mod-role="drag-handle">
+        <svg viewBox="0 0 94 52" aria-hidden="true"><path fill="#de5a0f" d="M1 49 34 2 50 26 34 49Z"/><path fill="#008f81" d="M40 49 66 11 92 49Z"/></svg>
+        double-tracker
+      </div>
+      <button type="button" class="dt-enable" mod-role="bypass" title="Toggle effect"><span mod-role="bypass-light" class="dt-lamp on"></span>Active</button>
+    </div>
+    <div class="dt-display">
+      <div class="dt-legend"><span>DRY</span><span>DOUBLE</span></div>
+      <svg class="dt-scope" viewBox="0 0 480 96" preserveAspectRatio="none" aria-label="Dry and double peaks, 360 millisecond left-to-right sweep" role="img">
+        <path class="dt-grid" d="__GRID__"/>
+        <path d="M0 24H480" stroke="#0fd3b9" stroke-width="1"/><path d="M0 72H480" stroke="#ff9a4c" stroke-width="1"/>
+        <g class="dt-dry" fill="#13ddc3">__COLUMNS__</g>
+        <g class="dt-extra" fill="#ff9541">__COLUMNS__</g>
+        <path class="dt-write" d="M-3 0H3L0 4Z M-3 96H3L0 92Z" fill="#fff4e3" opacity="0.65" visibility="hidden"/>
+      </svg>
+      <div class="dt-correlation">
+        <div>Correlation <span class="dt-value">–</span></div>
+        <div class="dt-bar"><span></span></div>
+        <div class="dt-numbers"><span>−1</span><span>0</span><span>+1</span></div>
+        <button type="button" class="dt-mono" mod-port-symbol="mono_check" aria-pressed="false" title="Hold to hear mono">Mono Check</button>
+      </div>
+    </div>
+    <div class="dt-dials dt-song">__VOICE__</div>
+    <div class="dt-dials dt-field">__FIELD__</div>
+    __LOWER__
+  </div>
+  <div class="mod-pedal-input">
+    {{#effect.ports.audio.input}}
+    <div class="mod-input mod-input-disconnected" title="{{name}}" mod-role="input-audio-port" mod-port-symbol="{{symbol}}"><div class="mod-pedal-input-image"></div></div>
+    {{/effect.ports.audio.input}}
+  </div>
+  <div class="mod-pedal-output">
+    {{#effect.ports.audio.output}}
+    <div class="mod-output mod-output-disconnected" title="{{name}}" mod-role="output-audio-port" mod-port-symbol="{{symbol}}"><div class="mod-pedal-output-image"></div></div>
+    {{/effect.ports.audio.output}}
+  </div>
+</div>

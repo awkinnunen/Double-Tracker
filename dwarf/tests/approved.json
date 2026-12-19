@@ -1,0 +1,18 @@
+{
+  "controls": {
+    "timing": 15,
+    "variation": 3,
+    "detune": 3,
+    "touch": 50,
+    "body_width": 200,
+    "width": 55,
+    "mix": 45,
+    "output": 0,
+    "bass_hz": 200,
+    "hf_hz": 5500,
+    "hf_fix": 9,
+    "mono_check": 0,
+    "enabled": 1
+  },
+  "pick_pcm_f32le_planar_sha256": "0b93ff4667726ec9de22c3472c14a913c02fe1db9ce3c76560dd6059bc95b05e"
+}

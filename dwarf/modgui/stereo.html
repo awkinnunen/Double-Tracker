@@ -1,0 +1,32 @@
+<section class="dt-spectrum{{{cns}}}" aria-label="Stereo">
+  <div class="dt-row">
+    <div class="dt-split">
+      <div class="dt-low">Bass Mono<output>200 Hz</output></div>
+      <div class="dt-scale" role="group" aria-label="Frequencies in Hz">
+        <span class="dt-line"></span>
+        <small class="dt-range">STEREO</small>
+        <div class="dt-grip dt-low" role="slider" aria-label="Bass Mono crossover" aria-valuemin="0" aria-valuemax="400" aria-valuenow="200" tabindex="0" data-port="bass_hz" mod-port-symbol="bass_hz"></div>
+        <div class="dt-grip dt-high" role="slider" aria-label="HF Correlation Fix frequency" aria-valuemin="2000" aria-valuemax="20000" aria-valuenow="5500" tabindex="0" data-port="hf_hz" mod-port-symbol="hf_hz"></div>
+      </div>
+      <div class="dt-high">HF <span class="dt-long">Correlation </span>Fix<output>5.5 kHz</output></div>
+    </div>
+    <div class="dt-channels">
+      <div>Mid <output>+9.0 dB</output></div>
+      <div>Side <output>−9.0 dB</output></div>
+    </div>
+    <div class="dt-gain">
+      <div class="dt-pot" data-port="hf_fix" mod-port-symbol="hf_fix" role="slider" aria-label="HF Correlation Fix" aria-valuemin="0" aria-valuemax="12"
+           aria-valuenow="9" aria-orientation="vertical" tabindex="0" title="Drag up or down. Shift for fine adjustment. Double-click to reset.">
+        <svg viewBox="0 0 200 174" aria-hidden="true">
+          <g class="dt-ticks" stroke="currentColor" stroke-width="2"></g>
+          <path class="dt-arc" d="M 34.182 129 A 76 76 0 1 1 165.818 129" fill="none" stroke-width="7" pathLength="12"/>
+          <g fill="currentColor" text-anchor="middle" font-size="26" font-family="Arial,sans-serif" font-weight="700">
+            <text x="29" y="165">0</text><text x="171" y="165">12</text>
+          </g>
+        </svg>
+        <span class="dt-dial"><i></i></span>
+      </div>
+      <div class="dt-fix-label"><output>9.0 dB</output></div>
+    </div>
+  </div>
+</section>

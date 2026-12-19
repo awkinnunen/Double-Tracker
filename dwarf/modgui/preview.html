@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Double Tracker · Kirkas plektra</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#113c36;background:#f6f3eb;font:16px/1.45 system-ui,sans-serif}
+main{width:min(752px,95vw);margin:clamp(12px,4vh,44px) auto}
+header,footer,.transport{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:15px}h1{font-size:clamp(20px,4vw,27px);letter-spacing:-.04em;margin:0}header span,footer{font-size:14px;color:#405f56}
+.transport{background:#063b34;color:#fff4e3;border-radius:13px;margin:12px 0;padding:12px}
+.transport button{color:inherit;background:transparent;font:600 15px system-ui,sans-serif;border:1px solid #e3f7e0;border-radius:8px;cursor:pointer;min-height:39px;padding:5px 13px}
+#play{background:#63e7cd;color:#073831;border-color:transparent;min-width:105px}#pos{flex:1;accent-color:#ef995b;min-width:20px}
+#sport{width:752px;transform-origin:top left;box-shadow:0 6px 15px #27190014;border-radius:12px}#status{font-size:14px;font-variant-numeric:tabular-nums}footer{align-items:flex-start}
+@media(max-width:600px){header,footer{display:block}.transport{flex-wrap:wrap;gap:7px}.transport button{font-size:14px;padding:4px 8px}#pos{order:4;flex-basis:100%}}
+__CSS__
+</style>
+<main>
+<header><h1>Kirkas plektra</h1><span>Double Tracker 0.1 · Paikallinen LV2 · 48 kHz</span></header>
+<div id="space"><div id="sport">__ICON__</div></div>
+<div class="transport">
+<button id="play" disabled>▶ Soita</button>
+<input type="range" id="pos" min="0" max="3.999" step=".001" value="0" aria-label="Soittokohta">
+<span id="status">Valmistellaan…</span>
+<button id="restore">Oletukset</button>
+</div>
+<footer>Vedä potikkaa ylös tai alas. Kaksoisnapsautus palauttaa oletuksen. Pidä Mono Check pohjassa kuunnellaksesi monona. Uudet huiput piirtyvät vasemmalta oikealle vanhojen päälle. Yksi pyyhkäisy kestää 360 ms.</footer>
+</main>
+<script>
+__RENDERER__
+const callback=__JS__;
+const defaults=__DEFAULTS__, meters=__METERS__;
+const $=s=>document.querySelector(s), icon={find:s=>$('#sport').querySelectorAll(s)};
+const state={...defaults},data={},play=$('#play'),pos=$('#pos'),statusLabel=$('#status');
+const send=(event)=>callback({...event,icon,data},{set_port_value:adjust});
+const change=(symbol,value)=>send({type:'change',symbol,value});
+let context,fold,session=null,clip=null,cursor=0,stamp=-1,revision=0,loading=false;
+function resize(){
+    const k=$('#space').clientWidth/752;
+    $('#space').style.height=540*k+'px';
+    $('#sport').style.transform='scale('+k+')';
+}
+window.addEventListener('resize',resize);
+resize();
+function now(){return session ? Math.max(0,context.currentTime-session.origin):cursor}
+// A four-second take ends two columns into the next sweep. Continue there
+// and keep the previous tail until the new loop actually writes over it.
+function showMeters(trace,frame){
+    const stride=meters.length, slots=stride-2, rows=trace.length/stride;
+    const lap=Math.floor(frame/rows), row=frame%rows;
+    const count=Math.floor((row+1)*16/18), perLap=Math.floor(rows*16/18);
+    const shift=(lap*perLap)%slots;
+    change('correlation',trace[row*stride]);
+    change('head',(trace[row*stride+1]+shift)%slots);
+    for(let i=0;i<slots;i++){
+        const tail=lap>0&&i>=count;
+        const src=tail?(rows-1)*stride+2+(i+perLap)%slots:row*stride+2+i;
+        change(meters[2+(i+shift)%slots],trace[src]);
+    }
+}
+function display(){
+    const elapsed=now(), t=elapsed%4;
+    if(clip){
+        const index=Math.floor(elapsed/.016);
+        if(index!==stamp) {
+            stamp=index;
+            showMeters(clip.trace,index);
+        }
+        pos.value=t;
+        statusLabel.textContent=t.toFixed(2).replace('.',',')+' / 4 s';
+    }
+}
+function tick(){if(session){display();requestAnimationFrame(tick)}}
+function stop(){
+    if(!session)return;
+    const t=context.currentTime;
+    cursor=now();
+    session.gain.gain.cancelScheduledValues(t);
+    session.gain.gain.setTargetAtTime(0,t,.004);
+    session.src.stop(t+.04);
+    session=null;
+    play.textContent='▶ Soita';
+}
+function start(offset){
+    const wasPlaying=!!session;
+    stop();
+    const src=context.createBufferSource(), gain=context.createGain();
+    src.buffer=clip.buffer;src.loop=true;
+    src.connect(gain);gain.connect(fold);
+    gain.gain.value=0;gain.gain.setTargetAtTime(.71,context.currentTime,.004);
+    src.start(0,offset%4);
+    session={src,gain,origin:context.currentTime-offset};
+    play.textContent='Ⅱ Tauko';
+    if(!wasPlaying) tick();
+}
+async function refresh(){
+    ++revision;
+    if(loading)return;
+    loading=true;
+    try {
+        let version;
+        do {
+            version=revision;
+            const floats=await renderAudio({...state,mono_check:0});
+            const buffer=new AudioBuffer({length:192000,sampleRate:48000,numberOfChannels:2});
+            for(let c=0;c<2;++c)buffer.copyToChannel(floats.subarray(c*192000,(c+1)*192000),c);
+            clip={buffer,trace:floats.subarray(384000)};
+            stamp=-1;
+            if(session)start(now());
+            display();play.disabled=false;
+        } while(revision!==version);
+    } catch(e){statusLabel.textContent='Esikuuntelun yhteys katkesi'; console.error(e)}
+    finally{loading=false}
+}
+function adjust(k,v) {
+    state[k]=v;
+    if(k==='mono_check'){if(fold)fold.channelCount=v?1:2;return}
+    refresh();
+}
+function bypass(active) {
+    change(':bypass',1-active);
+    $('.dt-lamp').classList.toggle('off',!active);
+    $('.dt-lamp').classList.toggle('on',!!active);
+    adjust('enabled',active);
+}
+function restore(){
+    for(const [k,v] of Object.entries(defaults)) {state[k]=v;change(k,v)}
+    if(fold)fold.channelCount=2;
+    bypass(1);
+}
+send({type:'start',ports:[{symbol:':bypass',value:0},...Object.entries(state).map(([symbol,value])=>({symbol,value}))]});
+$('.dt-enable').onclick=()=>bypass(1-state.enabled);
+$('#restore').onclick=restore;
+pos.oninput=()=>{const t=Number(pos.value);if(session)start(t);else cursor=t;display()};
+play.onclick=async()=>{
+    if(session){stop();return}
+    if(!context){
+        context=new AudioContext();
+        fold=context.createGain();fold.channelCountMode='explicit';
+        fold.channelCount=state.mono_check?1:2;
+        fold.connect(context.destination);
+    }
+    await context.resume();
+    start(cursor);
+};
+refresh();
+</script>
+</html>
