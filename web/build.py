@@ -35,6 +35,8 @@ replace('Oletukset','Reset')
 replace('Esikuuntelun yhteys katkesi','Audio unavailable. Reload to try again.')
 replace("t.toFixed(2).replace('.',',')","t.toFixed(2)")
 replace(html[html.index('<footer>'):html.index('</footer>')],'''<footer>Drag a knob up or down. Double-click to reset it. Mix shows original : double. Hold Mono Check to listen in mono. Use the power switch to compare with the dry pick.''')
+replace('<div class="transport">','<p id="hearing">Protect your hearing. Turn the volume down before pressing Play.</p><div class="transport">')
+replace('id="play"', 'id="play" aria-describedby="hearing"')
 replace('</style>','''
 body{background:#0b0d11;color:#f2f4f8}
 main{margin:12px auto}

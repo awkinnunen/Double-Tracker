@@ -13,6 +13,7 @@ stage=Path('build/stage')/ports.BUNDLE
 for i in Path('images').glob('*.png'):
     shutil.copy(i,stage/'modgui')
 shutil.copy('include/LV2-header-notice.txt',stage)
+shutil.copy(root/'DISCLAIMER.txt',stage)
 assert {c[0]:c[3] for c in ports.controls}==json.loads(Path('tests/approved.json').read_text())['controls']
 with Path('build/controls.hpp').open('w') as f:
     print('struct Control { const char *id, *name, *unit; float step; };',file=f)

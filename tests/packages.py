@@ -9,7 +9,9 @@ def run(*args,timeout=100):
     sp.run(args,check=True,timeout=timeout)
 for path in files:
     with tempfile.TemporaryDirectory() as folder:
-        with zipfile.ZipFile(path) as z:z.extractall(folder)
+        with zipfile.ZipFile(path) as z:
+            assert z.read('DISCLAIMER.txt')==Path('DISCLAIMER.txt').read_bytes()
+            z.extractall(folder)
         plug,=Path(folder).glob('Double Tracker.*')
         if plug.suffix=='.lv2':
             from rdflib import Graph

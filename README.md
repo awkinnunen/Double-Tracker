@@ -2,11 +2,23 @@
 
 Create a second performance from a single bass or guitar take. Double Tracker follows changes in attack and playing level, then varies timing, pitch and touch independently. Slides, vibrato and sustaining notes keep moving between attacks.
 
-[Try Bright Pick in your browser](https://awkinnunen.github.io/audio-plugins/#double-tracker) · [Download version 0.2.1](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1) · [Hear the default sound](downloads/DoubleTracker-Kirkas-plektra.wav)
+[Try Bright Pick in your browser](https://awkinnunen.github.io/audio-plugins/#double-tracker) · [Downloads](#choose-a-build) · [Safety notice](DISCLAIMER.txt) · [Hear the default sound](downloads/DoubleTracker-Kirkas-plektra.wav)
 
 ![Double Tracker panel with live dry and double traces, correlation meter and stereo controls](docs/panel.png)
 
+## Disclaimer & Safety Notice
+
+These plug-ins are provided free of charge as personal, experimental open-source projects. Testing is limited, and compatibility, stability and correct operation cannot be guaranteed.
+
+Unexpected behaviour may include application crashes, loss or corruption of data, sudden increases in audio levels, hearing damage, equipment damage or other unintended consequences.
+
+Always back up important projects, start with monitoring levels turned down and test the software in a non-critical environment before use.
+
+This software is provided “AS IS”, without warranty of any kind. Use it at your own risk. To the fullest extent permitted by applicable law, the author accepts no liability for any damage or loss arising from its use.
+
 ## Choose a build
+
+[Download Double Tracker 0.2.1](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1-docs.1)
 
 | Target | Format | Installation |
 | --- | --- | --- |
@@ -36,7 +48,7 @@ Start with some headroom. The Mid boost can raise peaks. The switch on the panel
 
 ## Build and test
 
-The [complete source ZIP](https://github.com/awkinnunen/Double-Tracker/releases/download/v0.2.1/DoubleTracker-0.2.1-source.zip) includes the pinned JUCE 7.0.11 modules and build tools. For a Git checkout run `python3 tools/vendor.py` first. See the [build workflow](.github/workflows/build.yml) for Linux development packages and compiler settings.
+The [complete source ZIP](https://github.com/awkinnunen/Double-Tracker/releases/download/v0.2.1-docs.1/DoubleTracker-0.2.1-source.zip) includes the pinned JUCE 7.0.11 modules and build tools. For a Git checkout run `python3 tools/vendor.py` first. See the [build workflow](.github/workflows/build.yml) for Linux development packages and compiler settings.
 
 ```sh
 cmake -S . -B build/native -DCMAKE_BUILD_TYPE=Release

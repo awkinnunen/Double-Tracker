@@ -7,6 +7,6 @@ Mix now reads **original:double**, from 100:0 to 0:100. Bright Pick starts at 55
 - **Windows x64** — VST3, unsigned. Requires the Visual C++ x64 runtime.
 - **macOS 11+** — universal VST3 and AU for Apple silicon and Intel. Ad hoc signed without notarization.
 
-For the desktop editions extract the full plug-in folder as described in INSTALL.txt. Use a centred mono source on a stereo track. Stereo inputs are summed to mono. [Controls, routing and build instructions](https://github.com/awkinnunen/Double-Tracker/blob/v0.2.1/README.md).
+For the desktop editions extract the full plug-in folder as described in INSTALL.txt. Use a centred mono source on a stereo track. Stereo inputs are summed to mono. [Controls, routing and build instructions](https://github.com/awkinnunen/Double-Tracker/blob/v0.2.1-docs.1/README.md).
 
 The WAV is the default Bright Pick sound. The named source ZIP includes the pinned JUCE dependencies and all build scripts. GNU GPL version 3. SHA256SUMS covers the six plug-in downloads, source ZIP and audio example.
