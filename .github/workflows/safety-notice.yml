@@ -1,0 +1,69 @@
+name: Publish Double Tracker 0.2.1 safety notice
+on:
+  push:
+    branches: [codex/safety-notices]
+    paths: ['.github/workflows/safety-notice.yml']
+permissions:
+  contents: write
+jobs:
+  package:
+    if: github.repository == 'awkinnunen/Double-Tracker' && github.event.head_commit.message == 'Publish v0.2.1-docs.1 safety notice'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      REVISION: '6c466ba6174084d8eaebaa3c6844bed188445eed'
+      TAG: v0.2.1-docs.1
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: '6c466ba6174084d8eaebaa3c6844bed188445eed'
+          persist-credentials: false
+      - name: Verify the original downloads and publish the documentation update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd downloads && sha256sum --check SHA256SUMS)
+          mkdir assets
+          touch -t 202612200000 DISCLAIMER.txt
+          gh release download v0.2.1 --repo awkinnunen/Double-Tracker --dir original
+          (cd original && sha256sum --check <<'EXPECTED'
+          1d9b67ec87fb2d28c17a8508a8f27be4d364814470a39a8a3d458080e11a2e42  DoubleTracker-0.2.1-dwarf.tar.gz
+          6b4ad239b9fa6220159b42a67a2cf44175013d15af5cecfe1dfe2f1f95587666  DoubleTracker-0.2.1-Linux-LV2.zip
+          58a9f47a0dc11461ba6568fe5e743ebb053b9809eda3ba09bc0761a9b80ad058  DoubleTracker-0.2.1-Linux-VST3.zip
+          23cdcb1d4ab68627eb4c13713fe10f54ac8c71b253bf3857eb53cdbc3064043e  DoubleTracker-0.2.1-macOS-AU.zip
+          d8831420a57561c0c879875fcd8d681e8f855eb1079b0677cfb762b2255b9907  DoubleTracker-0.2.1-macOS-VST3.zip
+          9663a4f8a2929021060a7a3727117a395b253b6082f6a9b7388909d4e146be3c  DoubleTracker-0.2.1-source.zip
+          21dabcd1c4682e14490ed52cbbe5d097ecccd88309dd8819be541df1ed043744  DoubleTracker-0.2.1-Windows-VST3.zip
+          cd948121c0a73f9cb1a86efd6e453e0883851cb43fac98976fe184ee16513e4a  DoubleTracker-Kirkas-plektra.wav
+          EXPECTED
+          )
+          cp downloads/*.tar.gz downloads/*.wav assets/
+          cp original/*.zip assets/
+          tar -xzOf assets/*-dwarf.tar.gz DoubleTracker.lv2/DISCLAIMER.txt | cmp - DISCLAIMER.txt
+          for f in assets/DoubleTracker-0.2.1-{Linux,macOS,Windows}-*.zip; do
+            zip -qX "$f" DISCLAIMER.txt
+            unzip -p "$f" DISCLAIMER.txt | cmp - DISCLAIMER.txt
+          done
+          base=DoubleTracker-0.2.1
+          mkdir "$base"
+          cp --parents DISCLAIMER.txt README.md tools/{prepare,package}.py tests/packages.py web/build.py docs/release.md downloads/{SHA256SUMS,*.tar.gz} "$base/"
+          find "$base" -type f -exec touch -t 202612200000 {} +
+          zip -qX -r -D "assets/$base-source.zip" "$base"
+          unzip -p "assets/$base-source.zip" "$base/DISCLAIMER.txt" | cmp - DISCLAIMER.txt
+          unzip -p "assets/$base-source.zip" "$base/downloads/$base-dwarf.tar.gz" | cmp - "downloads/$base-dwarf.tar.gz"
+          test "$(ls assets | wc -l)" = 8
+          echo 'This documentation update adds a safety notice. The plug-in binaries are unchanged. Existing users can keep their installation.' > notes.md
+          echo >> notes.md
+          cat docs/release.md >> notes.md
+          printf '\n## ' >> notes.md
+          cat DISCLAIMER.txt >> notes.md
+          (cd assets && sha256sum * > ../SHA256SUMS && mv ../SHA256SUMS . && sha256sum --check SHA256SUMS)
+          gh release create "$TAG" --draft --target "$REVISION" --title "Double Tracker 0.2.1 · Safety notice" --notes-file notes.md assets/*
+          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == "v0.2.1-docs.1" and .draft) | .id')
+          [[ "$release_id" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/releases/$release_id/assets" --jq '.[] | [.digest, .name] | @tsv' | sed "s/^sha256://;s/\t/  /" | sort > uploaded.sha256
+          (cd assets && sha256sum * | sort) > local.sha256
+          diff -u local.sha256 uploaded.sha256
+          gh release edit "$TAG" --draft=false --latest
