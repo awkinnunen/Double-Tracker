@@ -13,4 +13,4 @@ done
     -include compat.hpp plugin.cpp build/arm/*.cpp -o build/stage/DoubleTracker.lv2/double-tracker.so
 compiler=${ARM:-aarch64-linux-g++}
 "${STRIP:-${compiler%g++}strip}" --strip-unneeded build/stage/DoubleTracker.lv2/double-tracker.so
-tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C build/stage -czf ../dist/DoubleTracker-0.2-dwarf.tar.gz DoubleTracker.lv2
+tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C build/stage -czf ../dist/DoubleTracker-0.2.1-dwarf.tar.gz DoubleTracker.lv2

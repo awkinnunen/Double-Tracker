@@ -17,7 +17,7 @@ header{margin-bottom:15px}h1{font-size:clamp(20px,4vw,27px);letter-spacing:-.04e
 __CSS__
 </style>
 <main>
-<header><h1>Kirkas plektra</h1><span>Double Tracker 0.1 · Paikallinen LV2 · 48 kHz</span></header>
+<header><h1>Kirkas plektra</h1><span>Double Tracker 0.2 · Paikallinen LV2 · 48 kHz</span></header>
 <div id="space"><div id="sport">__ICON__</div></div>
 <div class="transport">
 <button id="play" disabled>▶ Soita</button>
@@ -25,7 +25,7 @@ __CSS__
 <span id="status">Valmistellaan…</span>
 <button id="restore">Oletukset</button>
 </div>
-<footer>Vedä potikkaa ylös tai alas. Kaksoisnapsautus palauttaa oletuksen. Pidä Mono Check pohjassa kuunnellaksesi monona. Uudet huiput piirtyvät vasemmalta oikealle vanhojen päälle. Yksi pyyhkäisy kestää 360 ms.</footer>
+<footer>Vedä potikkaa ylös tai alas. Kaksoisnapsautus palauttaa oletuksen. Mix näyttää alkuperäisen osuuden vasemmalla ja lisä-äänen oikealla. Pidä Mono Check pohjassa kuunnellaksesi monona. Uudet huiput piirtyvät vasemmalta oikealle vanhojen päälle. Yksi pyyhkäisy kestää 360 ms.</footer>
 </main>
 <script>
 __RENDERER__
@@ -72,7 +72,9 @@ function display(){
     }
 }
 function tick(){if(session){display();requestAnimationFrame(tick)}}
+let playRequest=0;
 function stop(){
+    ++playRequest;
     if(!session)return;
     const t=context.currentTime;
     cursor=now();
@@ -141,9 +143,18 @@ play.onclick=async()=>{
         fold.channelCount=state.mono_check?1:2;
         fold.connect(context.destination);
     }
+    const request=++playRequest;
+    if(parent!==window)parent.postMessage({type:'demo-play',id:'double-tracker'},'*');
     await context.resume();
-    start(cursor);
+    if(request===playRequest)start(cursor);
 };
+window.addEventListener('pagehide',stop);
+window.addEventListener('message',e=>{
+    if(e.source===parent&&e.data?.type==='demo-stop')stop();
+});
+if(parent!==window)new ResizeObserver(()=>{
+    parent.postMessage({type:'demo-fit',id:'double-tracker',height:Math.ceil($('main').getBoundingClientRect().height+26)},'*');
+}).observe($('main'));
 refresh();
 </script>
 </html>

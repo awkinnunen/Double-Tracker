@@ -16,6 +16,10 @@ static_assert(std::size(keys)==numControls);
 static_assert(std::atomic<float>::is_always_lock_free);
 
 String readout(int k,float v) {
+    if(k==p::mix-p::timing) {
+        const int dbl=jlimit(0,100,roundToInt(v));
+        return String(100-dbl)+":"+String(dbl);
+    }
     if(k==8 && v<=0) return "Off";
     if(k==9 && v>=20000) return "Off";
     if(k==8) return String(jmax(40,roundToInt(v)))+" Hz";
@@ -39,6 +43,12 @@ State::ParameterLayout layout() {
                 .withStringFromValueFunction([k](float v,int){return readout(k,v);})
                 .withValueFromStringFunction([k](String t){
                     if(t.trim().equalsIgnoreCase("off"))return k==9?20000.f:0.f;
+                    if(k==p::mix-p::timing && t.containsChar(':')) {
+                        auto original=t.upToFirstOccurrenceOf(":",false,false).trim().getFloatValue();
+                        auto dbl=t.fromFirstOccurrenceOf(":",false,false).trim().getFloatValue();
+                        if(original>=0 && dbl>=0 && original+dbl>0) return 100.f*dbl/(original+dbl);
+                        return p::initial[p::mix];
+                    }
                     auto val=t.retainCharacters("-0123456789.").getFloatValue();
                     return t.containsIgnoreCase("khz")?1000.f*val:val;
                 });

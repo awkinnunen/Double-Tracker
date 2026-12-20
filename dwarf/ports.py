@@ -89,7 +89,7 @@ def generate():
     doap:name "Double Tracker" ;
     mod:brand "Plugarikehitys" ; mod:label "Double Tracker" ;
     rdfs:comment "A single adaptive double with a dry low band for bass and guitar. Mono in, stereo out." ;
-    lv2:minorVersion 0 ; lv2:microVersion 2 ;
+    lv2:minorVersion 0 ; lv2:microVersion 4 ;
     lv2:optionalFeature lv2:hardRTCapable ;
     lv2:port
         {declaration} .

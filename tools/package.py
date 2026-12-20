@@ -28,13 +28,14 @@ for fmt in {'Linux':['LV2','VST3'],'Windows':['VST3'],'macOS':['VST3','AU']}[sys
         if system=='macOS':
             sp.run(['codesign','--force','--sign','-','--timestamp=none',plug],check=True)
             sp.run(['codesign','--verify','--strict','--all-architectures',plug],check=True)
-        guide=f"""Double Tracker 0.2.0 | {system} {fmt}
+        guide=f"""Double Tracker 0.2.1 | {system} {fmt}
 Copy the entire {bundle} folder to {destinations[fmt]} and rescan your plug-ins.
 Use a stereo track with a centred mono source for full width. Stereo inputs are averaged.
+Mix shows the original signal first and the double second. The default is 55:45.
 Drag knobs vertically. Double-click to reset. Hold Mono Check to audition the sum.
-https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.0
+https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1
 """
         (dest/'INSTALL.txt').write_text(guide)
-        with zipfile.ZipFile(output/f'DoubleTracker-0.2.0-{system}-{fmt}.zip','w',zipfile.ZIP_DEFLATED) as z:
+        with zipfile.ZipFile(output/f'DoubleTracker-0.2.1-{system}-{fmt}.zip','w',zipfile.ZIP_DEFLATED) as z:
             for path in sorted(dest.rglob('*')):
                 if path.is_file():z.write(path,path.relative_to(dest))

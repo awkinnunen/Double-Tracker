@@ -120,7 +120,7 @@ public:
         for(int i=0;i<11;++i) {
             auto& s=knobs[i];
             s.setName(keys[i].name);
-            s.setTitle(keys[i].name);
+            s.setTitle(i==p::mix-p::timing?"Mix (original : double)":keys[i].name);
             const bool bar=i==8||i==9;
             s.setSliderStyle(bar?Slider::LinearHorizontal:Slider::RotaryVerticalDrag);
             s.setTextBoxStyle(Slider::NoTextBox,false,0,0);

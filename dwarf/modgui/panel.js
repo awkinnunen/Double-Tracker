@@ -62,14 +62,16 @@ function (event, funcs) {
         const {control,lo,hi,unit} = knobs[key];
         v = Math.max(lo,Math.min(hi,v));
         const sign = ["variation","detune"].includes(key) ? "±" : key==="output" && v>0 ? "+" : "";
-        const label = sign+v.toFixed(key==="output"||Math.abs(v-Math.round(v))>.01 ? 1:0)+" "+unit;
+        const label = key==="mix" ? (100-Math.round(v))+":"+Math.round(v) :
+            sign+v.toFixed(key==="output"||Math.abs(v-Math.round(v))>.01 ? 1:0)+" "+unit;
         values[key]=v;
         const part = (v-lo)/(hi-lo);
         control.querySelector(".dt-sweep").setAttribute("stroke-dasharray",(100*part)+" 100");
         control.querySelector(".dt-wheel").style.setProperty("--angle",(part*252-126)+"deg");
         control.querySelector("output").textContent=label;
         control.setAttribute("aria-valuenow",v);
-        control.setAttribute("aria-valuetext",label);
+        control.setAttribute("aria-valuetext",key==="mix" ?
+            (100-Math.round(v))+"% original, "+Math.round(v)+"% double" : label);
     }
     function change(key,n) {
         if (!Number.isFinite(n)) return;
@@ -99,6 +101,7 @@ function (event, funcs) {
     for (const [key,label,lo,init,hi,unit,step] of defs) {
         const control = q('[data-knob="'+key+'"]');
         knobs[key]={control,lo,hi,unit:units[unit]};
+        if (key==="mix") control.title="Original : Double. "+control.title;
         setDial(key,init);
         isolate(control);
         function adjust(n) {

@@ -7,6 +7,7 @@ dest=Path('build/stage')/BUNDLE/'modgui'
 
 def knob(p):
     key,label,lo,value,hi,unit,step=p
+    display=f"{100-value}:{value}" if key=="mix" else value
     ticks=''.join(f'<path d="M55 0V{6 if i%3==0 else 4}" transform="rotate({-126+i*18} 55 55)"/>' for i in range(15))
     return f"""
       <div class="dt-knob" role="slider" aria-orientation="vertical" aria-label="{label}"
@@ -20,7 +21,7 @@ def knob(p):
           </svg>
           <div class="dt-wheel"><i></i></div>
         </div>
-        <output>{value}</output>
+        <output>{display}</output>
       </div>"""
 
 def generate():

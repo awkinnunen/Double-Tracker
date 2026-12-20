@@ -22,6 +22,13 @@ for sr in (44100,48000,88200,96000,192000):
     print('PASS',sr,'Hz, peak',np.max(abs(y)),flush=True)
 if not path.endswith('.component'):
     assert abs(float(p.timing)-15)<.01 and abs(float(p.width)-55)<.01
+    mix=next(param for param in p._parameters if param.name=='Mix')
+    for n in range(101):
+        text=mix.get_text_for_raw_value(n/100)
+        assert text==f'{100-n}:{n}',text
+        for entered in (text,f'{n} %'):
+            assert abs(mix.get_raw_value_for_text(entered)-n/100)<1e-5,entered
+    print('PASS 101 Mix positions, ratios and legacy percentages')
     p.mono_check=True
     z=render(x,sr,128)
     np.testing.assert_allclose(z[0,-10000:],z[1,-10000:],atol=2e-6)

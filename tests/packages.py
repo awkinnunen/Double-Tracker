@@ -3,7 +3,7 @@ from pathlib import Path
 import os, sys, tempfile, subprocess as sp, time, zipfile
 import platform
 system={'Darwin':'macOS','Linux':'Linux','Windows':'Windows'}[platform.system()]
-files=sorted(Path('dist').glob(f'DoubleTracker-0.2.0-{system}-*.zip'))
+files=sorted(Path('dist').glob(f'DoubleTracker-0.2.1-{system}-*.zip'))
 assert len(files)==(1 if system=='Windows' else 2)
 def run(*args,timeout=100):
     sp.run(args,check=True,timeout=timeout)
