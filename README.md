@@ -18,7 +18,7 @@ This software is provided “AS IS”, without warranty of any kind. Use it at y
 
 ## Choose a build
 
-[Download Double Tracker 0.2.1 · Wave logo](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1-ui.1)
+[Download Double Tracker 0.2.1 · Wave logo](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1-ui.2)
 
 | Target | Format | Installation |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ Start with some headroom. The Mid boost can raise peaks. The switch on the panel
 
 ## Build and test
 
-The [complete source ZIP](https://github.com/awkinnunen/Double-Tracker/releases/download/v0.2.1-ui.1/DoubleTracker-0.2.1-source.zip) includes the pinned JUCE 7.0.11 modules and build tools. For a Git checkout run `python3 tools/vendor.py` first. See the [build workflow](.github/workflows/build.yml) for Linux development packages and compiler settings.
+The [complete source ZIP](https://github.com/awkinnunen/Double-Tracker/releases/download/v0.2.1-ui.2/DoubleTracker-0.2.1-source.zip) includes the pinned JUCE 7.0.11 modules and build tools. For a Git checkout run `python3 tools/vendor.py` first. See the [build workflow](.github/workflows/build.yml) for Linux development packages and compiler settings.
 
 ```sh
 cmake -S . -B build/native -DCMAKE_BUILD_TYPE=Release
