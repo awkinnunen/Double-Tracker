@@ -8,6 +8,7 @@ class Editor final : public AudioProcessorEditor, private Timer {
     static Colour teal() { return Colour(0xff008f82); }
     static Colour mint() { return Colour(0xff14dbc1); }
     static Colour amber() { return Colour(0xffff9a48); }
+    const Image mark=ImageCache::getFromMemory(BinaryData::mark_png,BinaryData::mark_pngSize);
     struct Skin final:LookAndFeel_V4 {
         void drawRotarySlider(Graphics& g,int x,int y,int w,int h,float pos,
                               float start,float end,Slider& s) override {
@@ -155,9 +156,8 @@ public:
     ~Editor() override {stopTimer();hold(false);setLookAndFeel(nullptr);}
     void paint(Graphics& g) override {
         g.fillAll(paper());
-        Path logo;
-        logo.addTriangle(20,30,35,9,47,30);g.setColour(orange());g.fillPath(logo);
-        logo.clear();logo.addTriangle(38,30,50,12,62,30);g.setColour(teal());g.fillPath(logo);
+        g.setImageResamplingQuality(Graphics::highResamplingQuality);
+        g.drawImageWithin(mark,19,4,44,32,RectanglePlacement::centred);
         g.setColour(ink());g.setFont(Font(33,Font::bold));
         g.drawText("double-tracker",71,0,500,38,Justification::centredLeft);
         display(g);

@@ -25,6 +25,7 @@ if(DEFINED LOCAL_JUCE)
 else()
     add_subdirectory(vendor/JUCE EXCLUDE_FROM_ALL)
 endif()
+juce_add_binary_data(Artwork SOURCES desktop/mark.png)
 juce_add_plugin(DoubleTracker
     COMPANY_NAME "awkinnunen" COMPANY_WEBSITE "https://awkinnunen.github.io/audio-plugins/"
     BUNDLE_ID "io.github.awkinnunen.doubletracker"
@@ -39,4 +40,4 @@ target_include_directories(DoubleTracker PRIVATE src dwarf dwarf/include dwarf/b
 target_compile_definitions(DoubleTracker PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_DISPLAY_SPLASH_SCREEN=0 JUCE_REPORT_APP_USAGE=0
     TRACKER_DESKTOP=1)
-target_link_libraries(DoubleTracker PRIVATE juce::juce_audio_processors)
+target_link_libraries(DoubleTracker PRIVATE juce::juce_audio_processors Artwork)

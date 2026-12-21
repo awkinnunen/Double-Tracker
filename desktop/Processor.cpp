@@ -3,6 +3,7 @@
 #include <lv2.h>
 #include "ports.hpp"
 #include "controls.hpp"
+#include "BinaryData.h"
 #include <atomic>
 #include <array>
 
