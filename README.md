@@ -18,6 +18,10 @@ This software is provided “AS IS”, without warranty of any kind. Use it at y
 
 ## Choose a build
 
+[Install on MOD](https://builder.mod.audio/install/ccugiioz) · [Cloud Builder recipe](https://github.com/awkinnunen/audio-plugins/blob/main/docs/mod-builder/double-tracker.mk)
+
+Save your pedalboard and turn down the volume. Connect your Dwarf, Duo or Duo X over USB and select **Install** in MOD Cloud Builder.
+
 [Download Double Tracker 0.2.1 · Meter update](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1-meter.1)
 
 | Target | Format | Installation |
