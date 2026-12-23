@@ -25,7 +25,7 @@ This software is provided “AS IS”, without warranty of any kind. Use it at y
 | MOD Dwarf | [LV2 for AArch64](downloads/DoubleTracker-0.2.1-dwarf.tar.gz) | Upload the intact tar.gz package through the MOD installation page. |
 | Linux x86-64 | LV2 or VST3 | Extract the whole bundle to `~/.lv2/` or `~/.vst3/`. |
 | Windows x64 | VST3 | Copy the .vst3 folder to `C:\Program Files\Common Files\VST3`. |
-| macOS 11 or later | Universal VST3 or AU | Copy the bundle to `~/Library/Audio/Plug-Ins/VST3/` or `~/Library/Audio/Plug-Ins/Components/`. |
+| macOS 11 or later | [Universal VST3 or AU · previous build](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1-ui.2) | Copy the bundle to `~/Library/Audio/Plug-Ins/VST3/` or `~/Library/Audio/Plug-Ins/Components/`. |
 
 The desktop builds are available under [Releases](https://github.com/awkinnunen/Double-Tracker/releases). macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned and use the Microsoft Visual C++ x64 runtime. Linux builds target Ubuntu 24.04 with X11.
 
