@@ -3,6 +3,10 @@
 #include "stereo_field.hpp"
 #include "output_stage.hpp"
 #include "meters.hpp"
+#define METER_URI "urn:plugarikehitys:double-tracker#meterFrame"
+#define METER_COUNT (2+port::slots)
+#define METER_PERIOD_MS 36
+#include "meter_feed.h"
 #include <cstdlib>
 #include <new>
 
@@ -25,6 +29,7 @@ struct Tracker {
     dt::StereoField stereo;
     dt::OutputStage output;
     Meters meters;
+    MeterFeed panel{};
     unsigned rate;
     double fadeStep, mixStep, mix=0, wet=0, mono=0;
     bool resting=true, fresh=true;
@@ -54,6 +59,7 @@ struct Tracker {
         wet=fresh ? 1 : 0;
         resting=false;
     }
+    template<bool metering>
     void process(const float* x,float* a,float* b,unsigned n,const Settings& s) noexcept {
         if(resting && !s.enabled) {
             for(unsigned i=0;i<n;++i) {
@@ -71,8 +77,10 @@ struct Tracker {
             if(moving)mix=approach(mix,s.mix,mixStep);
             const double d=std::max(-1e20,std::min(1e20,double(dry[i])));
             const double y=r[i];
-            dryMeter[i]=static_cast<float>(std::min(1.,2*(1-mix))*d);
-            extraMeter[i]=static_cast<float>(std::min(1.,2*mix)*y);
+            if(metering) {
+                dryMeter[i]=static_cast<float>(std::min(1.,2*(1-mix))*d);
+                extraMeter[i]=static_cast<float>(std::min(1.,2*mix)*y);
+            }
             // Interpolate the high-band Mid via StereoField's difference path.
             // Dry stays the sole low-band source. The Side ramps to zero at
             // both ends. At 50% the listening render goes through unchanged.
@@ -93,6 +101,11 @@ struct Tracker {
         }
         output.process(dry,l,r,n,s.output);
         if(s.enabled && wet==1 && mono==0 && s.mono==0) {
+            if(!metering) {
+                std::copy_n(l,n,a);
+                std::copy_n(r,n,b);
+                return;
+            }
             for(unsigned i=0;i<n;++i) {
                 meters.sample(rate,dryMeter[i],extraMeter[i],l[i],r[i]);
                 a[i]=l[i];
@@ -105,7 +118,7 @@ struct Tracker {
             mono=approach(mono,s.mono,fadeStep);
             const float left=wet==1?l[i]:static_cast<float>((1-wet)*dry[i]+wet*l[i]);
             const float right=wet==1?r[i]:static_cast<float>((1-wet)*dry[i]+wet*r[i]);
-            meters.sample(rate,dryMeter[i],extraMeter[i],left,right);
+            if(metering)meters.sample(rate,dryMeter[i],extraMeter[i],left,right);
             if(mono==0 || wet==0) { a[i]=left; b[i]=right; }
             else {
                 const double m=.5*(double(left)+right);
@@ -120,34 +133,53 @@ struct Tracker {
         }
     }
     void run(unsigned n) noexcept {
+        const bool wasActive=panel.active;
+        meter_begin(&panel,n);
+        if(wasActive && !panel.active)meters={};
         if(n && ports[port::in] && ports[port::out_l] && ports[port::out_r]) {
             const Settings s=read();
             for(unsigned pos=0;pos<n;) {
                 const unsigned k=std::min(n-pos,block);
-                process(ports[port::in]+pos,ports[port::out_l]+pos,ports[port::out_r]+pos,k,s);
+                const float* in=ports[port::in]+pos;
+                float* left=ports[port::out_l]+pos;
+                float* right=ports[port::out_r]+pos;
+                if(panel.active)process<true>(in,left,right,k,s);
+                else process<false>(in,left,right,k,s);
                 pos+=k;
                 fresh=false;
             }
         }
-        meters.write(ports);
+        if(!panel.managed || panel.due || !panel.active)meters.write(ports);
+        if(panel.due) {
+            float levels[METER_COUNT];
+            meters.snapshot(levels);
+            meter_send(&panel,levels);
+        }
     }
 };
-LV2_Handle instantiate(const LV2_Descriptor*,double rate,const char*,const LV2_Feature* const*) noexcept {
+LV2_Handle instantiate(const LV2_Descriptor*,double rate,const char*,const LV2_Feature* const* features) noexcept {
 #if defined(TRACKER_DESKTOP)
     if (!(rate >= 44100 && rate <= 192000)) return nullptr;
 #else
     if(rate!=44100 && rate!=48000)return nullptr;
 #endif
     void* memory=std::malloc(sizeof(Tracker));
-    return memory ? new(memory) Tracker(static_cast<unsigned>(rate)) : nullptr;
+    if(!memory)return nullptr;
+    auto* p=new(memory) Tracker(static_cast<unsigned>(rate));
+    meter_init(&p->panel,rate,features);
+    return p;
 }
 void connect(LV2_Handle handle,uint32_t index,void* buffer) noexcept {
-    if(index<port::count)static_cast<Tracker*>(handle)->ports[index]=static_cast<float*>(buffer);
+    auto* p=static_cast<Tracker*>(handle);
+    if(index<port::count)p->ports[index]=static_cast<float*>(buffer);
+    else if(index==port::count)p->panel.request=static_cast<const LV2_Atom_Sequence*>(buffer);
+    else if(index==port::count+1)p->panel.notify=static_cast<LV2_Atom_Sequence*>(buffer);
 }
 void activate(LV2_Handle handle) noexcept {
     auto& t=*static_cast<Tracker*>(handle);
     t.resting=t.fresh=true;
     t.meters={};
+    meter_reset(&t.panel);
 }
 void run(LV2_Handle handle,uint32_t n) noexcept { static_cast<Tracker*>(handle)->run(n); }
 void cleanup(LV2_Handle handle) noexcept {

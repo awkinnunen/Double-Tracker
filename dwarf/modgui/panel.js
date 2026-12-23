@@ -1,13 +1,69 @@
 function (event, funcs) {
     const data = event.data;
+    const meterURI="urn:plugarikehitys:double-tracker#meterFrame";
     if (event.type === "change") {
-        if (data.update) data.update(event.symbol, event.value);
+        if(event.uri===meterURI){ if(data.frame)data.frame(event.value); }
+        else if (data.update && event.symbol) data.update(event.symbol, event.value);
         return;
     }
     if (event.type !== "start") return;
     const initSpectrum = __STEREO_JS__;
     initSpectrum(event, funcs);
     const root = event.icon.find(".dt-face")[0];
+    if(data.stopMeters)data.stopMeters();
+    // Listen only while the meter area can be seen. The DSP lease expires even
+    // on a lost socket. A hidden tab must never stop another tab's subscription.
+    function watchMeters(targets, uri, enabled, resume) {
+        const seen=new Set();
+        let timer=0, pending=0, live=false, intersecting=false;
+        const supports=typeof funcs.patch_get==="function";
+        function schedule(paint) {
+            if(!live || pending || document.hidden)return;
+            pending=requestAnimationFrame(()=>{
+                pending=0;
+                if(live && !document.hidden && root.isConnected && enabled())paint();
+            });
+        }
+        function sync() {
+            clearTimeout(timer);
+            timer=0;
+            const eligible=intersecting && !document.hidden && root.isConnected && enabled();
+            const active=eligible && [...seen].some(el=>el.getClientRects().length &&
+                getComputedStyle(el).visibility==="visible");
+            if(!active && pending){cancelAnimationFrame(pending);pending=0;}
+            const waking=active && !live;
+            live=active;
+            if(waking)resume(supports);
+            if(eligible && (supports || !active)){
+                if(active)try{funcs.patch_get(uri);}catch(e){ /* retry on the next heartbeat */ }
+                timer=setTimeout(sync,900);
+            }
+        }
+        function intersect(entries) {
+            for(const entry of entries){
+                if(entry.isIntersecting && entry.intersectionRatio>0)seen.add(entry.target);
+                else seen.delete(entry.target);
+            }
+            const now=seen.size>0;
+            if(now===intersecting)return;
+            intersecting=now;
+            if(now)document.addEventListener("visibilitychange",sync);
+            else document.removeEventListener("visibilitychange",sync);
+            sync();
+        }
+        const observer=typeof IntersectionObserver!=="undefined" ?
+            new IntersectionObserver(intersect,{threshold:[0,.001]}) : null;
+        if(observer)targets.forEach(el=>observer.observe(el));
+        else queueMicrotask(()=>intersect(targets.map(target=>({target,isIntersecting:true,intersectionRatio:1}))));
+        function dispose(){
+            if(observer)observer.disconnect();
+            document.removeEventListener("visibilitychange",sync);
+            clearTimeout(timer);
+            if(pending)cancelAnimationFrame(pending);
+            live=false;
+        }
+        return {get live(){return live;},schedule,sync,dispose};
+    }
     const q = sel => root.querySelector(sel);
     const defs = __KNOBS__;
     const knobs = {}, values = {};
@@ -18,7 +74,28 @@ function (event, funcs) {
     const writer = q(".dt-write");
     const painted = new Array(slots.length).fill(-1);
     const columnWidth = 480/slots.length;
-    let cursor = 0, corr = 0, off = false, drawQueued = false;
+    let cursor = 0, corr = 0, off = false;
+    const marker=q(".dt-bar span"), value=q(".dt-value");
+    let lastCursor=-1,lastCorr=null,lastSignal=null;
+    const display=watchMeters([q(".dt-display")],meterURI,()=>!off,managed=>{
+        if(managed){slots.fill(0);cursor=0;corr=0;}
+        draw();
+    });
+    data.stopMeters=display.dispose;
+    data.frame=frame=>{
+        if(!display.live || off || !Array.isArray(frame) || frame.length!==slots.length+4 ||
+           frame[0]!==1 || frame[1]!==slots.length+2 || !frame.every(Number.isFinite) ||
+           Math.abs(frame[2])>1 || !Number.isInteger(frame[3]) || frame[3]<0 || frame[3]>=slots.length)return;
+        for(let i=4;i<frame.length;i++)
+            if(!Number.isInteger(frame[i]) || frame[i]<0 || frame[i]>0xffffff)return;
+        let dirty=corr!==frame[2] || cursor!==frame[3];
+        corr=frame[2];cursor=frame[3];
+        for(let j=0;j<slots.length;j++){
+            const word=frame[j+4];
+            if(slots[j]!==word){slots[j]=word;dirty=true;}
+        }
+        if(dirty)schedule();
+    };
 
     // One fixed screen column per DSP ring slot, three 6 ms peak pairs per
     // column. The head marks the next write. It never shifts old peaks.
@@ -39,7 +116,6 @@ function (event, funcs) {
         }
     }
     function draw() {
-        drawQueued = false;
         let signal = false;
         for (let j=0; j<slots.length; ++j) {
             const word = off ? 0 : slots[j];
@@ -48,16 +124,24 @@ function (event, funcs) {
             paintColumn(j,word);
             painted[j]=word;
         }
-        writer.setAttribute("visibility",signal?"visible":"hidden");
-        writer.setAttribute("transform","translate("+Math.max(3,cursor*columnWidth)+" 0)");
-        const marker = q(".dt-bar span");
-        marker.style.left = (50+50*corr)+"%";
-        marker.style.opacity = signal ? "1" : "0";
-        q(".dt-value").textContent = signal ? (corr>0?"+":"")+corr.toFixed(2) : "–";
+        if(lastSignal!==signal) {
+            writer.setAttribute("visibility",signal?"visible":"hidden");
+            marker.style.opacity=signal?"1":"0";
+            if(!signal){value.textContent="–";lastCorr=null;}
+            lastSignal=signal;
+        }
+        if(signal && lastCursor!==cursor){
+            writer.setAttribute("transform","translate("+Math.max(3,cursor*columnWidth)+" 0)");
+            lastCursor=cursor;
+        }
+        if(signal && lastCorr!==corr){
+            marker.style.left=(50+50*corr)+"%";
+            const text=(corr>0?"+":"")+corr.toFixed(2);
+            if(value.textContent!==text)value.textContent=text;
+            lastCorr=corr;
+        }
     }
-    function schedule() {
-        if (!drawQueued) { drawQueued=true; requestAnimationFrame(draw); }
-    }
+    function schedule() { display.schedule(draw); }
     function setDial(key,v) {
         const {control,lo,hi,unit} = knobs[key];
         v = Math.max(lo,Math.min(hi,v));
@@ -81,12 +165,12 @@ function (event, funcs) {
             root.classList.toggle("dt-off",off);
             enable.setAttribute("aria-pressed",String(!off));
             data.setBypass(off);
-            if (off) { slots.fill(0); corr=0; }
-            schedule();
+            if (off) { slots.fill(0); corr=0; draw(); }
+            display.sync();
         } else if (key==="mono_check") flag.setAttribute("aria-pressed",String(n>=.5));
         else if (key==="head") { cursor=Math.round(n)%slots.length; schedule(); }
         else if (key==="correlation") { corr=Math.max(-1,Math.min(1,n)); schedule(); }
-        else if (/^trace_\d+$/.test(key)) { slots[Number(key.slice(6))]=Math.round(n); schedule(); }
+        else if (/^trace_\d+$/.test(key) && Number(key.slice(6))<slots.length) { slots[Number(key.slice(6))]=Math.round(n); schedule(); }
         else data.setStereo(key,n);
     }
     data.update = change;

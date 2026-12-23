@@ -49,6 +49,11 @@ public:
         if(live)cursor_=next_;
         packet_=0;
     }
+    void snapshot(float* v) const noexcept {
+        v[0]=correlation_;
+        v[1]=static_cast<float>(cursor_);
+        std::copy_n(history_,port::slots,v+2);
+    }
     void write(float* const* ports) const noexcept {
         if(auto* p=ports[port::correlation])*p=correlation_;
         if(auto* p=ports[port::head])*p=static_cast<float>(cursor_);

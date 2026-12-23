@@ -89,12 +89,29 @@ def generate():
     doap:name "Double Tracker" ;
     mod:brand "Plugarikehitys" ; mod:label "Double Tracker" ;
     rdfs:comment "A single adaptive double with a dry low band for bass and guitar. Mono in, stereo out." ;
-    lv2:minorVersion 0 ; lv2:microVersion 4 ;
+    lv2:minorVersion 2 ; lv2:microVersion 0 ;
     lv2:optionalFeature lv2:hardRTCapable ;
     lv2:port
         {declaration} .
+@prefix atom: <http://lv2plug.in/ns/ext/atom#> .
+@prefix patch: <http://lv2plug.in/ns/ext/patch#> .
+@prefix urid: <http://lv2plug.in/ns/ext/urid#> .
+<{URI}#meterFrame> a lv2:Parameter ;
+    rdfs:label "Meter frame" ; rdfs:range atom:Vector .
+<{URI}> lv2:optionalFeature urid:map ;
+    patch:readable <{URI}#meterFrame> ;
+    lv2:port
+    [ a lv2:InputPort, atom:AtomPort ;
+        lv2:index {len(ports)} ; lv2:symbol "display_request" ;
+        lv2:name "Meter display request" ; lv2:designation lv2:control ;
+        lv2:portProperty lv2:connectionOptional ; atom:bufferType atom:Sequence ;
+        atom:supports patch:Message ],
+    [ a lv2:OutputPort, atom:AtomPort ;
+        lv2:index {len(ports)+1} ; lv2:symbol "display_notify" ;
+        lv2:name "Meter frames" ; lv2:designation lv2:control ;
+        lv2:portProperty lv2:connectionOptional ; atom:bufferType atom:Sequence ;
+        atom:supports patch:Message ] .
 """)
-    monitor = ',\n            '.join(f'[ lv2:symbol "{s}" ]' for s,*_ in meters)
     panel = ',\n            '.join(f'[ lv2:index {i} ; lv2:symbol "{s}" ; lv2:name "{label}" ]'
                                    for i,(s,label,*_) in enumerate(controls[:-1]))
     (stage/'modgui.ttl').write_text(prefix+f"""
@@ -106,7 +123,6 @@ def generate():
     modgui:screenshot <modgui/screenshot.png> ;
     modgui:thumbnail <modgui/thumbnail.png> ;
     modgui:brand "Plugarikehitys" ; modgui:label "Double Tracker" ;
-    modgui:monitoredOutputs {monitor} ;
     modgui:port {panel}
 ] .
 """)

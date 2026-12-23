@@ -73,6 +73,20 @@ void OutputStage::process(const float* dry,float* left,float* right,std::size_t 
     // Use the same divisions and rounding as the moving filters. In
     // particular, avoid replacing the high-pass divisions with reciprocals.
     double a=p.root*p.root, invA=1/a, midG=p.corner*p.root, sideG=p.corner/p.root;
+    // Settled stereo has no dry contribution. Keep the two high-pass
+    // histories running, using exactly the same gains and coefficients.
+    if (settled && p.wet==1 && p.stereo==1 &&
+        (p.root!=1 || p.width!=1 || p.gain!=1)) {
+        const double gain=p.gain, width=p.width;
+        for (std::size_t i=0;i<n;++i) {
+            const double l=safe(left[i]), r=safe(right[i]);
+            const double mid=gain*mid_.tick(.5*(l+r),midG,a);
+            const double side=gain*side_.tick(.5*(l-r)*width,sideG,invA);
+            left[i]=static_cast<float>(mid+side);
+            right[i]=static_cast<float>(mid-side);
+        }
+        return;
+    }
     for (std::size_t i=0;i<n;++i) {
         if (!settled) {
             ease(p.width,target_.width,speed_);

@@ -64,7 +64,7 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
   release:
-    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || github.event.head_commit.message == 'Release Double Tracker 0.2.1 with the transparent wave logo')
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || github.event.head_commit.message == 'Release Double Tracker 0.2.1 meter update')
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -84,6 +84,6 @@ jobs:
           set -eu
           cp downloads/*.tar.gz downloads/*.wav dist/
           (cd dist && test "$(ls *.zip | wc -l)" = 6 && sha256sum *.zip *.tar.gz *.wav > SHA256SUMS)
-          gh release create v0.2.1-ui.2 --target "$GITHUB_SHA" --title "Double Tracker 0.2.1 · Wave logo" --notes-file docs/release.md dist/*
-          gh release download v0.2.1-ui.2 --dir verified
+          gh release create v0.2.1-meter.1 --target "$GITHUB_SHA" --title "Double Tracker 0.2.1 · Meter update" --notes-file docs/release.md dist/*
+          gh release download v0.2.1-meter.1 --dir verified
           (cd verified && sha256sum --check ../dist/SHA256SUMS)
