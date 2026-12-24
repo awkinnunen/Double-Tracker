@@ -89,14 +89,14 @@ def generate():
     doap:name "Double Tracker" ;
     mod:brand "Plugarikehitys" ; mod:label "Double Tracker" ;
     rdfs:comment "A single adaptive double with a dry low band for bass and guitar. Mono in, stereo out." ;
-    lv2:minorVersion 2 ; lv2:microVersion 0 ;
+    lv2:minorVersion 2 ; lv2:microVersion 2 ;
     lv2:optionalFeature lv2:hardRTCapable ;
     lv2:port
         {declaration} .
 @prefix atom: <http://lv2plug.in/ns/ext/atom#> .
 @prefix patch: <http://lv2plug.in/ns/ext/patch#> .
 @prefix urid: <http://lv2plug.in/ns/ext/urid#> .
-<{URI}#meterFrame> a lv2:Parameter ;
+<{URI}#meterFrame> a rdf:Property ;
     rdfs:label "Meter frame" ; rdfs:range atom:Vector .
 <{URI}> lv2:optionalFeature urid:map ;
     patch:readable <{URI}#meterFrame> ;
