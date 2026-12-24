@@ -18,11 +18,15 @@ This software is provided “AS IS”, without warranty of any kind. Use it at y
 
 ## Choose a build
 
-[Install on MOD](https://builder.mod.audio/install/ccugiioz) · [Cloud Builder recipe](https://github.com/awkinnunen/audio-plugins/blob/main/docs/mod-builder/double-tracker.mk)
+**MOD pedalboard saving · LV2 2.2**
+
+Double Tracker now reports live meter frames as a read-only property. This avoids a save error in Starless 19. The meters still update while the panel is open. The plug-in URI, audio processing, port order and saved controls are unchanged.
+
+[Install on MOD](https://builder.mod.audio/install/x_a82zcg) · [Cloud Builder recipe](https://github.com/awkinnunen/audio-plugins/blob/main/docs/mod-builder/double-tracker.mk)
 
 Save your pedalboard and turn down the volume. Connect your Dwarf, Duo or Duo X over USB and select **Install** in MOD Cloud Builder.
 
-[Download Double Tracker 0.2.1 · Meter update](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1-meter.1)
+[Download Double Tracker 0.2.1 · MOD save fix](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1-mod.1)
 
 | Target | Format | Installation |
 | --- | --- | --- |
@@ -33,7 +37,7 @@ Save your pedalboard and turn down the volume. Connect your Dwarf, Duo or Duo X 
 
 The desktop builds are available under [Releases](https://github.com/awkinnunen/Double-Tracker/releases). macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned and use the Microsoft Visual C++ x64 runtime. Linux builds target Ubuntu 24.04 with X11.
 
-On Dwarf, route one input to the effect and use both outputs. The original Dwarf URI is `urn:plugarikehitys:double-tracker` with LV2 version 2.0. This release adds two optional LV2 Atom ports at the end of the MOD port list. Meter updates pause when the panel is hidden. Existing control values and audio connections are preserved. Desktop LV2 has a separate URI ending in `-desktop`. For desktop use a stereo track with a centred mono signal. Stereo input is averaged to mono before processing. In a mono-only host layout you hear the sum. Dwarf supports 44.1 and 48 kHz. Desktop processing runs at 44.1 to 192 kHz and passes audio through at unsupported rates.
+On Dwarf, route one input to the effect and use both outputs. The original Dwarf URI is `urn:plugarikehitys:double-tracker` with LV2 version 2.2. There are two optional LV2 Atom ports at the end of the MOD port list. MOD save fixs pause when the panel is hidden. Existing control values and audio connections are preserved. Desktop LV2 has a separate URI ending in `-desktop`. For desktop use a stereo track with a centred mono signal. Stereo input is averaged to mono before processing. In a mono-only host layout you hear the sum. Dwarf supports 44.1 and 48 kHz. Desktop processing runs at 44.1 to 192 kHz and passes audio through at unsupported rates.
 
 ## Start with Bright Pick
 
@@ -52,7 +56,7 @@ Start with some headroom. The Mid boost can raise peaks. The switch on the panel
 
 ## Build and test
 
-The [complete source ZIP](https://github.com/awkinnunen/Double-Tracker/releases/download/v0.2.1-meter.1/DoubleTracker-0.2.1-source.zip) includes the pinned JUCE 7.0.11 modules and build tools. For a Git checkout run `python3 tools/vendor.py` first. See the [build workflow](.github/workflows/build.yml) for Linux development packages and compiler settings.
+The [complete source ZIP](https://github.com/awkinnunen/Double-Tracker/releases/download/v0.2.1-mod.1/DoubleTracker-0.2.1-source.zip) includes the pinned JUCE 7.0.11 modules and build tools. For a Git checkout run `python3 tools/vendor.py` first. See the [build workflow](.github/workflows/build.yml) for Linux development packages and compiler settings.
 
 ```sh
 cmake -S . -B build/native -DCMAKE_BUILD_TYPE=Release

@@ -15,6 +15,7 @@ env:
   CMAKE_BUILD_PARALLEL_LEVEL: '2'
 jobs:
   build:
+    if: github.event.head_commit.message != 'Publish Double Tracker 0.2.1 MOD save fix'
     strategy:
       fail-fast: false
       matrix:
@@ -93,3 +94,71 @@ jobs:
           gh release create v0.2.1-meter.1 --target "$GITHUB_SHA" --title "Double Tracker 0.2.1 · Meter update" --notes-file docs/release.md dist/*
           gh release download v0.2.1-meter.1 --dir verified
           (cd verified && sha256sum --check ../dist/SHA256SUMS)
+
+  mod-release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Publish Double Tracker 0.2.1 MOD save fix'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check the MOD package and the corresponding sources
+        run: |
+          set -euo pipefail
+          (cd downloads && sha256sum --check SHA256SUMS)
+          mkdir -p dist build/verify
+          tar -xzf downloads/DoubleTracker-0.2.1-dwarf.tar.gz -C build/verify
+          cd build/verify
+          echo 'b7cdce711a53f222a4fa37d0d29fc26b9971ff9d5ad1a2781734a9a66fda8e1f  DoubleTracker.lv2/double-tracker.so' | sha256sum --check
+          grep -F '#meterFrame> a rdf:Property' DoubleTracker.lv2/double-tracker.ttl
+          grep -F 'patch:readable <urn:plugarikehitys:double-tracker#meterFrame>' DoubleTracker.lv2/double-tracker.ttl
+          grep -F 'lv2:minorVersion 2 ; lv2:microVersion 2' DoubleTracker.lv2/double-tracker.ttl
+          cd ../..
+          python3 -B tools/prepare.py
+          cmp dwarf/build/stage/DoubleTracker.lv2/double-tracker.ttl build/verify/DoubleTracker.lv2/double-tracker.ttl
+      - name: Reuse the published desktop builds and their exact JUCE sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download v0.2.1-meter.1 --pattern '*.zip' --dir build/previous
+          (cd build/previous && sha256sum --check <<'SUMS'
+          ca572eb931fa95a048e282a801d33fc749ddcc2294b27a9b58b6d233f4be845d  DoubleTracker-0.2.1-Linux-LV2.zip
+          2def60b4623d37e2974b9e329047aa84f48484030b4b0fd657d26692f6ef0891  DoubleTracker-0.2.1-Linux-VST3.zip
+          6ffaaa88bee5ab53fb87ad067ef567878657fa1010a03384562b399588918ad4  DoubleTracker-0.2.1-Windows-VST3.zip
+          2609262081149cef98e54f12dda983193bf96c8dac137f0ce4a2af7eb87d038e  DoubleTracker-0.2.1-source.zip
+          SUMS
+          )
+          mkdir -p vendor
+          unzip -q build/previous/DoubleTracker-0.2.1-source.zip 'DoubleTracker-0.2.1/vendor/JUCE/*' -d build
+          mv build/DoubleTracker-0.2.1/vendor/JUCE vendor/
+          python3 tools/vendor.py
+          python3 tools/source.py
+          unzip -p dist/DoubleTracker-0.2.1-source.zip DoubleTracker-0.2.1/dwarf/ports.py | cmp - dwarf/ports.py
+          cp build/previous/*-VST3.zip build/previous/*-LV2.zip downloads/*.tar.gz downloads/*.wav dist/
+          (cd dist && sha256sum *.zip *.tar.gz *.wav > SHA256SUMS)
+      - name: Verify the draft before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v0.2.1-mod.1
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum --check SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 6
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Double Tracker 0.2.1 · MOD save fix (LV2 2.2)" --notes-file ../docs/release.md *
+          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == "v0.2.1-mod.1" and .draft) | .id')
+          [[ "$release_id" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/releases/$release_id/assets" --jq '.[] | [.id,.name] | @tsv' > assets.tsv
+          test "$(wc -l < assets.tsv)" -eq 7
+          mkdir verified
+          while read -r asset_id name; do
+            [[ "$name" =~ ^[a-zA-Z0-9._-]+$ && "$asset_id" =~ ^[0-9]+$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" -H "Accept: application/octet-stream" > "verified/$name"
+            cmp "$name" "verified/$name"
+          done < assets.tsv
+          (cd verified && sha256sum --check SHA256SUMS)
+          gh release edit "$TAG" --draft=false --latest
