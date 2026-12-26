@@ -36,6 +36,7 @@ jobs:
           sudo apt-get install -y libasound2-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxcomposite-dev libxinerama-dev libfreetype-dev libfontconfig1-dev libgl-dev xauth xvfb openbox xsettingsd x11-utils lilv-utils
           python tools/source.py
           python tools/prepare.py
+          mkdir -p build
           tar -xzf downloads/DoubleTracker-0.3.0-dwarf.tar.gz -C build
           diff -r --exclude=double-tracker.so dwarf/build/stage/DoubleTracker.lv2 build/DoubleTracker.lv2
           grep -F 'patch:readable <urn:plugarikehitys:double-tracker#meterFrame>' build/DoubleTracker.lv2/double-tracker.ttl
@@ -71,7 +72,7 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
   release:
-    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || github.event.head_commit.message == 'Release Double Tracker 0.3.0')
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || github.event.head_commit.message == 'Prepare Linux verification directory and release Double Tracker 0.3.0')
     needs: build
     runs-on: ubuntu-24.04
     permissions:
