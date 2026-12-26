@@ -33,7 +33,7 @@ def generate():
         icon=icon.replace('__'+tag+'__',''.join(map(knob,group)))
     css=(src/'style.css').read_text()+(src/'stereo.css').read_text()
     js=(src/'panel.js').read_text().replace('__STEREO_JS__',(src/'stereo.js').read_text().strip())
-    js=js.replace('__STEREO_DEFAULTS__',json.dumps({p[0]:p[3] for p in controls[8:11]}))
+    js=js.replace('__STEREO_DEFAULTS__',json.dumps({p[0]:p[3] for p in [*controls[8:11],knobs[6]]}))
     js=js.replace('__SLOTS__',str(SLOTS)).replace('__KNOBS__',json.dumps(knobs))
     for filename,s in [('icon.html',icon),('style.css',css),('panel.js',js)]:
         (dest/filename).write_text(s)

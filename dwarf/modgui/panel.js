@@ -149,6 +149,7 @@ function (event, funcs) {
         const label = key==="mix" ? (100-Math.round(v))+":"+Math.round(v) :
             sign+v.toFixed(key==="output"||Math.abs(v-Math.round(v))>.01 ? 1:0)+" "+unit;
         values[key]=v;
+        if(key==="mix") data.setStereo(key,v);
         const part = (v-lo)/(hi-lo);
         control.querySelector(".dt-sweep").setAttribute("stroke-dasharray",(100*part)+" 100");
         control.querySelector(".dt-wheel").style.setProperty("--angle",(part*252-126)+"deg");

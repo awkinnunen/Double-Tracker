@@ -146,7 +146,7 @@ public:
         }
         power.setClickingTogglesState(true);
         power.setBounds(649,6,89,28);
-        power.onStateChange=[this]{power.setButtonText(power.getToggleState()?"Active":"Off");};
+        power.onStateChange=[this]{power.setButtonText(power.getToggleState()?"Active":"Off");repaint();};
         powerLink=std::make_unique<State::ButtonAttachment>(proc.state,"enabled",power);
         mono.setBounds(572,113,137,28);
         mono.onStateChange=[this]{hold(mono.isDown());};
@@ -176,10 +176,12 @@ public:
             const String txt=pos==24||pos==464?"Off":(pos==186?"400":"2k");
             label(g,txt,pos,511,36,19,14,ink());
         }
-        const float db=(float)knobs[10].getValue();
-        label(g,"Mid",539,461,39,24,17,ink());label(g,"Side",539,489,39,24,17,ink());
-        label(g,"+"+readout(10,db),580,461,80,24,16,teal());
-        label(g,"-"+readout(10,db),580,489,80,24,16,orange().darker(.2f));
-        label(g,"0",658,507,21,21,14,ink());label(g,"12",714,507,20,21,14,ink());
+        const float mix=power.getToggleState() ? (float)knobs[6].getValue() : 0.f;
+        const float fade=(float)knobs[10].getValue();
+        const bool off=knobs[9].getValue()>=20000.;
+        label(g,"Mix",539,461,39,24,17,ink());label(g,"HF",539,489,39,24,17,ink());
+        label(g,readout(6,mix),580,461,80,24,16,teal());
+        label(g,readout(6,mix*(off?1.f:1.f-fade/12.f)),580,489,80,24,16,orange().darker(.2f));
+        label(g,off ? "Off" : readout(10,fade),660,517,72,19,14,orange().darker(.2f));
     }
 };

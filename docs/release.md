@@ -1,22 +1,19 @@
-**MOD pedalboard saving · LV2 2.2**
+Double Tracker 0.3.0 gives each new instance independent timing, tuning and touch. Try three fresh instances before four amp models, or use one to widen a bass part.
 
-Double Tracker now reports live meter frames as a read-only property. This avoids a save error in Starless 19. The meters still update while the panel is open. The plug-in URI, audio processing, port order and saved controls are unchanged.
+- **Bass Mono** starts at 280 Hz. Mix reads **original:double** and starts at 55:45.
+- **HF Correlation Fix** fades the high-frequency double toward the original. The default 75% fade targets 89:11 above the 5.5 kHz transition. The panel displays both balances.
+- **[Try the demo](https://awkinnunen.github.io/audio-plugins/#double-tracker)** with the new Tight Pick guitar loop or the Bright Pick bass. Switch HF Fix in and out on the same take, or choose New take to change the seed.
 
-[Install on MOD](https://builder.mod.audio/install/x_a82zcg) · Back up your boards, reduce the monitoring level and switch to a board without Double Tracker before updating. The new metadata was tested with the Starless 19 save code and a simulated device. The Dwarf package was tested under ARM emulation. Desktop downloads are unchanged.
+**Updating existing sessions**
+The HF control keeps its stored 0–12 range. A saved value of 9 now means 75% fade, so the high end of existing sessions may change. The plug-in IDs and port order are unchanged. A host that recalls the full plug-in state can restore the seed. Boards saved without a seed start with a new one. On MOD, back up your boards, turn the volume down and switch to another board before updating.
 
-Double Tracker 0.2.1 reduces the cost of the stereo output stage. The MOD panel requests meter data while visible and stops drawing when hidden. The original controls, presets and plug-in IDs stay in place.
+| Platform | Download |
+| --- | --- |
+| MOD Dwarf | LV2 2.6, AArch64 tar.gz. The read-only display property for Starless 19 is retained. |
+| Linux x86-64 | LV2 and VST3, built on Ubuntu 24.04 |
+| Windows x64 | VST3, unsigned. Requires the Visual C++ x64 runtime |
+| macOS 11 or later | Universal VST3 and AU for Apple silicon and Intel, ad hoc signed and unnotarized |
 
-Read the [audio safety notice](https://github.com/awkinnunen/Double-Tracker/blob/v0.2.1-mod.1/DISCLAIMER.txt) before use.
+The Dwarf package was tested under ARM emulation at 44.1 and 48 kHz. Hardware recall has yet to be verified. The named source ZIP includes the JUCE sources and build scripts. The two stereo WAVs use the default settings. SHA256SUMS covers the six plug-in downloads, source ZIP and both audio examples.
 
-One extra performance for bass and guitar. [Try the Bright Pick loop and adjust the controls](https://awkinnunen.github.io/audio-plugins/#double-tracker).
-
-Mix now reads **original:double**, from 100:0 to 0:100. Bright Pick starts at 55:45. Existing Mix automation and presets keep their values.
-
-- **MOD Dwarf** — upload the intact 0.2.1 tar.gz package. LV2 2.2 keeps the two optional meter ports after the original controls.
-- **Linux x86-64** — LV2 and VST3, built on Ubuntu 24.04.
-- **Windows x64** — VST3, unsigned. Requires the Visual C++ x64 runtime.
-- **macOS 11+** — [previous tested universal VST3 and AU downloads](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1-ui.2). This update covers Linux, Windows and MOD.
-
-For the desktop editions extract the full plug-in folder as described in INSTALL.txt. Use a centred mono source on a stereo track. Stereo inputs are summed to mono. [Controls, routing and build instructions](https://github.com/awkinnunen/Double-Tracker/blob/v0.2.1-mod.1/README.md).
-
-The WAV is the default Bright Pick sound. The named source ZIP includes the pinned JUCE dependencies and all build scripts. GNU GPL version 3. SHA256SUMS covers the four plug-in downloads, source ZIP and audio example.
+[Installation and routing](https://github.com/awkinnunen/Double-Tracker/blob/v0.3.0/README.md) · [Safety notice](https://github.com/awkinnunen/Double-Tracker/blob/v0.3.0/DISCLAIMER.txt) · [GPLv3](https://github.com/awkinnunen/Double-Tracker/blob/v0.3.0/COPYING)

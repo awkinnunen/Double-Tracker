@@ -36,6 +36,16 @@ float gain(float db) noexcept {
 
 } // namespace
 
+void DoubleTracker::reseed(std::uint32_t seed) noexcept {
+    auto stream = [seed](std::uint32_t salt) {
+        const auto s = seed ^ salt;
+        return s ? s : 1u;
+    };
+    timingRng_ = stream(0);
+    pitchRng_ = stream(0x9e3779b9u);
+    touchRng_ = stream(0xf356917eu);
+}
+
 bool DoubleTracker::reset(unsigned rate, std::uint32_t seed, Controls initial,
                           Tracking tracking) noexcept {
     *this = DoubleTracker{};
@@ -54,13 +64,7 @@ bool DoubleTracker::reset(unsigned rate, std::uint32_t seed, Controls initial,
     refractory_ = static_cast<unsigned>(std::ceil(45 * ms_));
     driftLimit_ = 1.3 * ms_;
     params_ = bounded(initial);
-    auto stream = [seed](std::uint32_t salt) {
-        const auto s = seed ^ salt;
-        return s ? s : 1u;
-    };
-    timingRng_ = stream(0);
-    pitchRng_ = stream(0x9e3779b9u);
-    touchRng_ = stream(0xf356917eu);
+    reseed(seed);
     auto lag = [this](double tauMs) { return 1 - std::exp(-1 / (ms_ * tauMs)); };
     lowCoeff_ = static_cast<float>(lag(0.20));
     peakRelease_ = static_cast<float>(1 - lag(23));

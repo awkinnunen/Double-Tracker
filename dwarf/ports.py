@@ -17,9 +17,9 @@ knobs = [
     ('output',     'Output',     -12,  0,   6, 'db', .1),
 ]
 controls = knobs + [
-    ('bass_hz',    'Bass Mono',    0, 200, 400, 'hz', 1),
+    ('bass_hz',    'Bass Mono',    0, 280, 400, 'hz', 1),
     ('hf_hz',      'HF Fix Freq',  2000,5500,20000, 'hz', 1),
-    ('hf_fix',     'HF Fix',       0,  9,  12, 'db', .1),
+    ('hf_fix',     'HF Double Fade', 0, 9, 12, '', .1),
     ('mono_check', 'Mono Check',   0,  0,   1, '', 1),
     ('enabled',    'Active',       0,  1,   1, '', 1),
 ]
@@ -51,6 +51,10 @@ def make_port(i, p):
             props.append('lv2:integer')
         if s in ('enabled','mono_check'):
             props.append('lv2:toggled')
+        if s == 'hf_fix':
+            fields.append('rdfs:comment "Remove high-frequency double. 0 = unchanged, 9 = 75% fade, 12 = original only."')
+            for n in (0,3,6,9,12):
+                fields.append(f'lv2:scalePoint [ rdfs:label "{n*100//12}%" ; rdf:value {n} ]')
         if s == 'enabled':
             props += ['lv2:connectionOptional','pprops:notOnGUI']
             fields.append('lv2:designation lv2:enabled')
@@ -78,19 +82,33 @@ def generate():
             values = ','.join(str(p[j]) if p not in audio else '0' for p in ports)
             print('constexpr float '+label+'[]={'+values+'};',file=f)
         print('}',file=f)
+    default = ',\n        '.join(
+        f'[ lv2:symbol "{p[0]}" ; pset:value {p[3]} ]' for p in controls)
+    (stage/'default.ttl').write_text(prefix+f"""
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+<{URI}#default> a pset:Preset ; lv2:appliesTo <{URI}> ;
+    lv2:port {default} .
+""")
     (stage/'manifest.ttl').write_text(prefix+f"""
 <{URI}> a lv2:Plugin ;
     lv2:binary <double-tracker.so> ;
     rdfs:seeAlso <double-tracker.ttl>, <modgui.ttl> .
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+<{URI}#default> a pset:Preset ; lv2:appliesTo <{URI}> ;
+    rdfs:label "Default" ; rdfs:seeAlso <default.ttl> .
 """)
     declaration = ',\n        '.join(make_port(i,p) for i,p in enumerate(ports))
     (stage/'double-tracker.ttl').write_text(prefix+f"""@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-<{URI}> a lv2:Plugin, lv2:SpatialPlugin ;
+<{URI}> a lv2:Plugin, lv2:SpatialPlugin, doap:Project ;
+    doap:homepage <https://awkinnunen.github.io/audio-plugins/#double-tracker> ;
+    doap:maintainer [ <http://xmlns.com/foaf/0.1/name> "awkinnunen" ; <http://xmlns.com/foaf/0.1/homepage> <https://awkinnunen.github.io/audio-plugins/#double-tracker> ] ;
+    doap:license <https://spdx.org/licenses/GPL-3.0-only.html> ;
     doap:name "Double Tracker" ;
-    mod:brand "Plugarikehitys" ; mod:label "Double Tracker" ;
-    rdfs:comment "A single adaptive double with a dry low band for bass and guitar. Mono in, stereo out." ;
-    lv2:minorVersion 2 ; lv2:microVersion 2 ;
+    mod:brand "awkinnunen" ; mod:label "Double Tracker" ;
+    rdfs:comment "Double Tracker is a real-time stereo doubler for bass and guitar. It creates a second voice from a mono input, varying the timing and pitch slightly as you play. Bass Mono keeps the lows centred and Body Width controls the stereo spread of the low mids. Mono in, stereo out." ;
+    lv2:minorVersion 2 ; lv2:microVersion 6 ;
     lv2:optionalFeature lv2:hardRTCapable ;
+    lv2:extensionData <http://lv2plug.in/ns/ext/state#interface> ;
     lv2:port
         {declaration} .
 @prefix atom: <http://lv2plug.in/ns/ext/atom#> .
@@ -122,7 +140,7 @@ def generate():
     modgui:javascript <modgui/panel.js> ;
     modgui:screenshot <modgui/screenshot.png> ;
     modgui:thumbnail <modgui/thumbnail.png> ;
-    modgui:brand "Plugarikehitys" ; modgui:label "Double Tracker" ;
+    modgui:brand "awkinnunen" ; modgui:label "Double Tracker" ;
     modgui:port {panel}
 ] .
 """)

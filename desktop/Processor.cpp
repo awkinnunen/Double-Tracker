@@ -2,12 +2,15 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <lv2.h>
 #include "ports.hpp"
+#include "instance_seed.hpp"
 #include "controls.hpp"
 #include "BinaryData.h"
 #include <atomic>
 #include <array>
 
 const LV2_Descriptor* trackerDescriptor(uint32_t);
+void trackerSetSeed(LV2_Handle,std::uint32_t) noexcept;
+static_assert(std::atomic<std::uint32_t>::is_always_lock_free);
 namespace {
 using namespace juce;
 namespace p=port;
@@ -25,10 +28,11 @@ String readout(int k,float v) {
     if(k==9 && v>=20000) return "Off";
     if(k==8) return String(jmax(40,roundToInt(v)))+" Hz";
     if(k==9) return String(jmin(16.f,v/1000.f),2).trimCharactersAtEnd("0").trimCharactersAtEnd(".")+" kHz";
+    if(k==p::hf_fix-p::timing) return String(roundToInt(v*100.f/12.f))+" %";
     if(k>=11) return v>=.5f ? "On":"Off";
-    const auto suffix=k==2 ? " ct":(k<2 ? " ms":(k==7||k==10 ? " dB":" %"));
+    const auto suffix=k==2 ? " ct":(k<2 ? " ms":(k==7 ? " dB":" %"));
     return String((k==1||k==2) ? CharPointer_UTF8("\xc2\xb1") : CharPointer_UTF8(""))
-         + String(v,(k==7 || k==10 || std::abs(v-std::round(v))>.01f) ? 1:0)+suffix;
+         + String(v,(k==7 || std::abs(v-std::round(v))>.01f) ? 1:0)+suffix;
 }
 State::ParameterLayout layout() {
     State::ParameterLayout params;
@@ -51,6 +55,7 @@ State::ParameterLayout layout() {
                         return p::initial[p::mix];
                     }
                     auto val=t.retainCharacters("-0123456789.").getFloatValue();
+                    if(k==p::hf_fix-p::timing && t.containsChar('%'))return .12f*val;
                     return t.containsIgnoreCase("khz")?1000.f*val:val;
                 });
             params.add(std::make_unique<AudioParameterFloat>(id,keys[k].name,r,p::initial[i],text));
@@ -66,6 +71,8 @@ class Processor final: public AudioProcessor {
     std::array<std::atomic<float>*,numControls> parameters{};
     std::array<float,256> mono{};
     double rate=0;
+    // The host can rebuild the DSP when the sample rate changes.
+    std::atomic<std::uint32_t> voiceSeed{dt::nextVoiceSeed()};
 public:
     State state{*this,nullptr,"DoubleTracker",layout()};
     std::array<std::atomic<float>,p::count> meters{};
@@ -116,6 +123,7 @@ public:
             if(!pair && stereo)b.copyFrom(1,0,b,0,0,b.getNumSamples());
             return;
         }
+        trackerSetSeed(instance,voiceSeed.load(std::memory_order_relaxed));
         for(int k=0;k<numControls;++k) values[p::timing+k]=parameters[k]->load(std::memory_order_relaxed);
         auto* left=b.getWritePointer(0);
         auto* right=stereo ? b.getWritePointer(1):nullptr;
@@ -135,11 +143,17 @@ public:
         for(unsigned i=p::correlation;i<p::count;++i)meters[i].store(values[i],std::memory_order_relaxed);
     }
     void getStateInformation(MemoryBlock& data) override {
-        if(auto xml=state.copyState().createXml())copyXmlToBinary(*xml,data);
+        auto snapshot=state.copyState();
+        snapshot.setProperty("voiceSeed",static_cast<int>(voiceSeed.load()),nullptr);
+        if(auto xml=snapshot.createXml())copyXmlToBinary(*xml,data);
     }
     void setStateInformation(const void* data,int bytes) override {
         if(auto xml=getXmlFromBinary(data,bytes))
-            if(xml->hasTagName(state.state.getType().toString())) state.replaceState(ValueTree::fromXml(*xml));
+            if(xml->hasTagName(state.state.getType().toString())) {
+                const int saved=xml->getIntAttribute("voiceSeed",0);
+                if(saved>0) voiceSeed.store(static_cast<std::uint32_t>(saved));
+                state.replaceState(ValueTree::fromXml(*xml));
+            }
     }
     bool hasEditor() const override { return true; }
     AudioProcessorEditor* createEditor() override;

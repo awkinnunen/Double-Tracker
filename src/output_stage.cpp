@@ -15,27 +15,49 @@ void ease(double& value,double goal,double coeff) noexcept {
 }
 }
 
-// RBJ-compatible high shelf (S=1), factored into a trapezoidal state
-// variable filter. A = 10^(dB/40), g = sqrt(A)*tan(pi*fc/fs).
-double OutputStage::Shelf::tick(double input,double g,double a) noexcept {
-    const double hp=(input-(k+g)*i1-i2)/(1+g*(k+g));
-    const double bp=g*hp+i1;
-    i1=clean(bp+g*hp);
-    i2=clean(i2+2*g*bp);
-    return input+(a-1)*((a+1)*hp+k*bp);
+// Apply the high shelf to (double - original), before Mix, Bass Mono,
+// Body Width and Width. With retention r, the shelf is
+// (1 + sqrt(2r) s + r s^2) / (1 + sqrt(2) s + s^2).
+// The LF gain is 1, the HF gain r. At r=0 this is a Butterworth low pass.
+// The original is never filtered or boosted by this stage.
+void OutputStage::fadeDouble(const float* dry,float* extra,std::size_t n,
+                             OutputControls controls) noexcept {
+    if (!n || !warp_) return;
+    set(controls);
+    auto& p=current_;
+    const bool settled=p.corner==target_.corner && p.root==target_.root;
+    double g=p.corner, inv=1/(1+g*(k+g));
+    double hpGain=p.root*p.root-1, bpGain=k*(p.root-1);
+    for (std::size_t i=0;i<n;++i) {
+        if (!settled) {
+            ease(p.corner,target_.corner,speed_);
+            ease(p.root,target_.root,speed_);
+            g=p.corner;
+            inv=1/(1+g*(k+g));
+            hpGain=p.root*p.root-1;
+            bpGain=k*(p.root-1);
+        }
+        // Keep the integrators warm at Off. Bypass is sample-exact.
+        const double y=safe(extra[i]), delta=y-safe(dry[i]);
+        const double hp=(delta-(k+g)*i1_-i2_)*inv;
+        const double bp=g*hp+i1_;
+        i1_=clean(bp+g*hp);
+        i2_=clean(i2_+2*g*bp);
+        if (p.root!=1) extra[i]=static_cast<float>(y+hpGain*hp+bpGain*bp);
+    }
 }
 
 void OutputStage::set(OutputControls p) noexcept {
     const bool off=!std::isfinite(p.hfHz) || p.hfHz>=20000;
     const double hz=off ? (lastHz_>0 ? lastHz_ : OutputControls{}.hfHz) : std::clamp(double(p.hfHz),2000.,16000.);
-    const double fix=off ? 0. : std::clamp(safe(p.hfDb),0.,12.);
+    const double fix=off ? 0. : std::clamp(safe(p.hfFade),0.,12.);
     const double output=std::clamp(safe(p.outputDb),-12.,6.);
     if (hz!=lastHz_) {
         target_.corner=std::tan(hz*warp_);
         lastHz_=hz;
     }
     if (fix!=lastFix_) {
-        target_.root=std::exp(fix*(2.302585092994046/80));
+        target_.root=std::sqrt(1-fix/12);
         lastFix_=fix;
     }
     if (output!=lastOutput_) {
@@ -67,21 +89,14 @@ void OutputStage::process(const float* dry,float* left,float* right,std::size_t 
     if (!n || !warp_) return;
     set(controls);
     auto& p=current_;
-    const bool settled=p.width==target_.width && p.corner==target_.corner
-        && p.root==target_.root && p.gain==target_.gain
+    const bool settled=p.width==target_.width && p.gain==target_.gain
         && p.wet==target_.wet && p.stereo==target_.stereo;
-    // Use the same divisions and rounding as the moving filters. In
-    // particular, avoid replacing the high-pass divisions with reciprocals.
-    double a=p.root*p.root, invA=1/a, midG=p.corner*p.root, sideG=p.corner/p.root;
-    // Settled stereo has no dry contribution. Keep the two high-pass
-    // histories running, using exactly the same gains and coefficients.
-    if (settled && p.wet==1 && p.stereo==1 &&
-        (p.root!=1 || p.width!=1 || p.gain!=1)) {
-        const double gain=p.gain, width=p.width;
+    if (settled && p.wet==1 && p.stereo==1) {
+        if (p.width==1 && p.gain==1) return;
         for (std::size_t i=0;i<n;++i) {
-            const double l=safe(left[i]), r=safe(right[i]);
-            const double mid=gain*mid_.tick(.5*(l+r),midG,a);
-            const double side=gain*side_.tick(.5*(l-r)*width,sideG,invA);
+            const double l=safe(left[i]),r=safe(right[i]);
+            const double mid=p.gain*(.5*(l+r));
+            const double side=p.gain*(.5*(l-r)*p.width);
             left[i]=static_cast<float>(mid+side);
             right[i]=static_cast<float>(mid-side);
         }
@@ -90,31 +105,15 @@ void OutputStage::process(const float* dry,float* left,float* right,std::size_t 
     for (std::size_t i=0;i<n;++i) {
         if (!settled) {
             ease(p.width,target_.width,speed_);
-            ease(p.corner,target_.corner,speed_);
-            ease(p.root,target_.root,speed_);
             ease(p.gain,target_.gain,speed_);
             ease(p.wet,target_.wet,switchSpeed_);
             ease(p.stereo,target_.stereo,switchSpeed_);
-            a=p.root*p.root;
-            invA=1/a;
-            midG=p.corner*p.root;
-            sideG=p.corner/p.root;
         }
         const double x=safe(dry[i]),l=safe(left[i]),r=safe(right[i]);
-        const double m=mid_.tick(.5*(l+r),midG,a);
-        const double s=side_.tick(.5*(l-r)*p.width,sideG,invA);
-        // Keep both filters warm even during a true dry bypass.
-        if (p.wet==0) {
-            left[i]=right[i]=static_cast<float>(x);
-        } else if (p.wet==1 && p.stereo==1 && p.root==1 && p.width==1 && p.gain==1) {
-            left[i]=static_cast<float>(l);
-            right[i]=static_cast<float>(r);
-        } else {
-            const double mid=(1-p.wet)*x+p.wet*p.gain*m;
-            const double side=p.wet*p.stereo*p.gain*s;
-            left[i]=static_cast<float>(mid+side);
-            right[i]=static_cast<float>(mid-side);
-        }
+        const double mid=(1-p.wet)*x+p.wet*p.gain*(.5*(l+r));
+        const double side=p.wet*p.stereo*p.gain*(.5*(l-r)*p.width);
+        left[i]=static_cast<float>(mid+side);
+        right[i]=static_cast<float>(mid-side);
     }
 }
 } // namespace dt

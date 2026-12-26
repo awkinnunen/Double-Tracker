@@ -7,8 +7,50 @@
 #define METER_COUNT (2+port::slots)
 #define METER_PERIOD_MS 36
 #include "meter_feed.h"
+#include "instance_seed.hpp"
+#include "state.h"
 #include <cstdlib>
 #include <new>
+#include <cstring>
+
+#if !defined(TRACKER_DEMO)
+#include <atomic>
+#if defined(__linux__)
+#include <time.h>
+#else
+#include <chrono>
+#endif
+#endif
+
+namespace dt {
+#if defined(TRACKER_DEMO)
+// One repeatable performance across web renders and parameter comparisons.
+std::uint32_t nextVoiceSeed() noexcept { return 20261219u; }
+#else
+namespace {
+// Use a different starting offset in separate plugin hosts. Initialise at
+// module load, without a lazy local-static guard or a libstdc++ DSO on MOD.
+std::uint32_t offset() noexcept {
+#if defined(__linux__)
+    timespec t{};
+    clock_gettime(CLOCK_MONOTONIC,&t);
+    return static_cast<std::uint32_t>(t.tv_nsec) ^ (static_cast<std::uint32_t>(t.tv_sec)*0x9e3779b9u);
+#else
+    return static_cast<std::uint32_t>(std::chrono::steady_clock::now().time_since_epoch().count());
+#endif
+}
+std::atomic<std::uint32_t> next{offset()};
+}
+std::uint32_t nextVoiceSeed() noexcept {
+    // An odd stride visits all positive 31-bit LV2 atom:Int values.
+    std::uint32_t seed;
+    do {
+        seed=next.fetch_add(0x5e3779b9u,std::memory_order_relaxed)&0x7fffffffu;
+    } while (!seed);
+    return seed;
+}
+#endif
+} // namespace dt
 
 namespace {
 constexpr unsigned block=128;
@@ -31,6 +73,14 @@ struct Tracker {
     Meters meters;
     MeterFeed panel{};
     unsigned rate;
+    std::uint32_t seed=dt::nextVoiceSeed();
+    LV2_URID seedKey=0, atomInt=0;
+    void setSeed(std::uint32_t value) noexcept {
+        if (value && value!=seed) {
+            seed=value;
+            voice.reseed(seed);
+        }
+    }
     double fadeStep, mixStep, mix=0, wet=0, mono=0;
     bool resting=true, fresh=true;
     float dry[block],l[block],r[block];
@@ -51,7 +101,7 @@ struct Tracker {
     }
     void start(const Settings& s) noexcept {
         // Reset on the first non-empty run, when even late port values are valid.
-        voice.reset(rate,20261219u,s.voice,dt::Tracking::adaptive);
+        voice.reset(rate,seed,s.voice,dt::Tracking::adaptive);
         stereo.reset(rate,s.stereo);
         output.reset(rate,s.output);
         mix=s.mix;
@@ -70,6 +120,7 @@ struct Tracker {
         }
         if(resting) start(s);
         voice.process(x,dry,r,n,s.voice);
+        output.fadeDouble(dry,r,n,s.output);
         const bool moving=mix!=s.mix;
         const bool scaleSide=mix>.5 || s.mix>.5;
         const double sideGain=s.mix>.5 ? (1-s.mix)/s.mix : 1;
@@ -167,6 +218,15 @@ LV2_Handle instantiate(const LV2_Descriptor*,double rate,const char*,const LV2_F
     if(!memory)return nullptr;
     auto* p=new(memory) Tracker(static_cast<unsigned>(rate));
     meter_init(&p->panel,rate,features);
+    for (auto f=features; f && *f; ++f) {
+        if (std::strcmp((*f)->URI,LV2_URID__map)) continue;
+        const auto* map=static_cast<const LV2_URID_Map*>((*f)->data);
+        if (map && map->map) {
+            p->seedKey=map->map(map->handle,"urn:plugarikehitys:double-tracker#voiceSeed");
+            p->atomInt=map->map(map->handle,LV2_ATOM__Int);
+        }
+        break;
+    }
     return p;
 }
 void connect(LV2_Handle handle,uint32_t index,void* buffer) noexcept {
@@ -186,8 +246,41 @@ void cleanup(LV2_Handle handle) noexcept {
     static_cast<Tracker*>(handle)->~Tracker();
     std::free(handle);
 }
-const LV2_Descriptor descriptor={port::uri,instantiate,connect,activate,run,nullptr,cleanup,nullptr};
+// Save the starting seed, not the current positions of the three RNGs.
+// State restoration is an instantiation-class operation (not threadSafeRestore).
+LV2_State_Status saveSeed(LV2_Handle handle,LV2_State_Store_Function store,
+                           LV2_State_Handle context,uint32_t,const LV2_Feature* const*) {
+    const auto& t=*static_cast<Tracker*>(handle);
+    if (!t.seedKey || !t.atomInt) return LV2_STATE_ERR_NO_FEATURE;
+    const auto seed=static_cast<std::int32_t>(t.seed);
+    return store(context,t.seedKey,&seed,sizeof(seed),t.atomInt,LV2_STATE_IS_POD|LV2_STATE_IS_PORTABLE);
 }
+LV2_State_Status restoreSeed(LV2_Handle handle,LV2_State_Retrieve_Function get,
+                              LV2_State_Handle context,uint32_t,const LV2_Feature* const*) {
+    auto& t=*static_cast<Tracker*>(handle);
+    if (!t.seedKey || !t.atomInt) return LV2_STATE_ERR_NO_FEATURE;
+    size_t bytes=0;
+    uint32_t type=0,flags=0;
+    const auto* data=get(context,t.seedKey,&bytes,&type,&flags);
+    if (!data) return LV2_STATE_SUCCESS; // pre-seed board, retain this instance's seed
+    std::int32_t seed=0;
+    if (type!=t.atomInt || bytes!=sizeof(seed)) return LV2_STATE_ERR_BAD_TYPE;
+    std::memcpy(&seed,data,sizeof(seed));
+    if (seed<=0) return LV2_STATE_ERR_BAD_TYPE;
+    t.setSeed(static_cast<std::uint32_t>(seed));
+    return LV2_STATE_SUCCESS;
+}
+const void* extensions(const char* uri) {
+    static const LV2_State_Interface state={saveSeed,restoreSeed};
+    return uri && !std::strcmp(uri,LV2_STATE__interface) ? &state : nullptr;
+}
+const LV2_Descriptor descriptor={port::uri,instantiate,connect,activate,run,nullptr,cleanup,extensions};
+}
+#if defined(TRACKER_DESKTOP) || defined(TRACKER_DEMO)
+void trackerSetSeed(LV2_Handle instance,std::uint32_t seed) noexcept {
+    static_cast<Tracker*>(instance)->setSeed(seed);
+}
+#endif
 #if defined(TRACKER_DESKTOP)
 const LV2_Descriptor* trackerDescriptor(uint32_t index) {
 #else

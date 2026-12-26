@@ -1,6 +1,6 @@
-"""Generate one self-contained, embeddable preview. Writes only under double-tracker/web."""
+"""Generate self-contained Finnish and English players from the MOD panel."""
 from pathlib import Path
-import base64, json, sys
+import base64, json, sys, wave
 
 web=Path(__file__).resolve().parent
 sys.path.insert(0,str(web.parent/'dwarf'))
@@ -14,42 +14,35 @@ worker=(web/'worker.js').read_text()
 def encoded(data):
     return base64.b64encode(data).decode('ascii')
 worker=worker.replace('__WASM__',encoded((dwarf/'build/web/tracker.wasm').read_bytes()))
+with wave.open(str(web/'tight-pick.wav'),'rb') as guitar:
+    assert guitar.getparams()[:4]==(1,3,48000,384000)
+    worker=worker.replace('__GUITAR__',encoded(guitar.readframes(guitar.getnframes())))
 worker=worker.replace('__DRY__',encoded(bytes(preview.source)))
 worker=worker.replace('__CONTROL_KEYS__',json.dumps([p[0] for p in controls]))
 worker=worker.replace('__METER_COUNT__',str(len(meters)))
-html=preview.page(worker).decode()
-# The shared catalog is in English. Only the player shell changes.
-def replace(old,new):
-    global html
+html=preview.page('__RENDERER__').decode()
+assert 'fetch(' not in html and '127.0.0.1' not in html
+out=web/'dist'
+out.mkdir(exist_ok=True)
+(out/'double-tracker-fi.html').write_text(html.replace('__RENDERER__',worker),encoding='utf-8')
+for old,new in [
+    ('lang="fi"','lang="en"'),('Kuuntelu','Listening test'),
+    ('Testiraita','Test recording'),('Terävä komppi','Tight Pick'),('Basso','Bass'),
+    ('Uusi otto','New take'),('Edellinen otto','Previous take'),('Otto ','Take '),
+    ('Vaihda tuplauksen siementä','Change the double’s seed'),
+    ('Alkuperäinen','Original'),('Tuplaus','Doubled'),
+    ('▶ Soita','▶ Play'),('Ⅱ Tauko','Ⅱ Pause'),('Soittokohta','Playback position'),
+    ('Valmistellaan…','Loading…'),('Oletukset','Reset'),
+    ('Esikuuntelun yhteys katkesi','Audio unavailable. Reload to try again.'),
+    ("t.toFixed(2).replace('.',',')","t.toFixed(2)"),
+    ('Aloita pienellä äänenvoimakkuudella.','Start with the volume low.'),
+    ('Uusi kitaraotto on luotu OpenAI Soundilla.','The guitar sample was created with OpenAI Sound.'),
+    ('Sama raita ja siemen säilyvät säätöjä vaihtaessa.','Changing a control keeps the same track and seed.'),
+    ('Pidä Mono Check pohjassa kuunnellaksesi monona.','Hold Mono Check to listen in mono.'),
+    ('Ohita yläkaistan häivytys','Bypass the high-frequency fade'),
+    ('Tuplauksen osuus pienenee vain yläkaistalla.','Only the high-frequency double fades toward the original.'),
+]:
     assert old in html,old
     html=html.replace(old,new)
-
-replace('lang="fi"','lang="en"')
-replace('Kirkas plektra','Bright pick')
-replace('Paikallinen LV2','Interactive demo')
-replace('▶ Soita','▶ Play')
-replace('Ⅱ Tauko','Ⅱ Pause')
-replace('Soittokohta','Playback position')
-replace('Valmistellaan…','Loading…')
-replace('Oletukset','Reset')
-replace('Esikuuntelun yhteys katkesi','Audio unavailable. Reload to try again.')
-replace("t.toFixed(2).replace('.',',')","t.toFixed(2)")
-replace(html[html.index('<footer>'):html.index('</footer>')],'''<footer>Drag a knob up or down. Double-click to reset it. Mix shows original : double. Hold Mono Check to listen in mono. Use the power switch to compare with the dry pick.''')
-replace('<div class="transport">','<p id="hearing">Protect your hearing. Turn the volume down before pressing Play.</p><div class="transport">')
-replace('id="play"', 'id="play" aria-describedby="hearing"')
-replace('</style>','''
-body{background:#0b0d11;color:#f2f4f8}
-main{margin:12px auto}
-#space{overflow:hidden;border-radius:12px}
-header span,footer{color:#aab1bf}
-.transport{background:#13161c;color:#f2f4f8;border:1px solid #292d35}
-.transport button{border-color:#475062}
-#play{background:#78f3ca;color:#0b2520;border:0}
-#pos{accent-color:#78f3ca}
-.transport button:hover{border-color:#78f3ca}
-</style>''')
-assert "fetch(" not in html and "127.0.0.1" not in html
-out=web/'dist'/'double-tracker.html'
-out.parent.mkdir(exist_ok=True)
-out.write_text(html)
-print(out, out.stat().st_size, "bytes")
+(out/'double-tracker.html').write_text(html.replace('__RENDERER__',worker),encoding='utf-8')
+print(out, (out/'double-tracker.html').stat().st_size, 'bytes (English)')

@@ -34,6 +34,9 @@ public:
     bool reset(unsigned sampleRate, std::uint32_t seed, Controls initial,
                Tracking tracking = Tracking::original) noexcept;
 
+    // Change the future random draws without flushing a sounding note.
+    void reseed(std::uint32_t seed) noexcept;
+
     // Apply controls at the first sample. A zero-length call does nothing.
     // Input may alias either output. For n > 0 supply both outputs, distinct.
     void process(const float* input, float* dry, float* extra,

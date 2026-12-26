@@ -9,7 +9,7 @@ function (event, funcs) {
     const root = split.parentElement, rail = split.querySelector(".dt-scale");
     const pot = root.querySelector(".dt-pot");
     const reading = root.querySelector(".dt-fix-label output");
-    const [mid, side] = root.querySelectorAll(".dt-channels output");
+    const [fullMix, hfMix] = root.querySelectorAll(".dt-channels output");
     const grips = Array.from(rail.querySelectorAll(".dt-grip"));
     const outputs = split.querySelectorAll("output");
     const defaults = __STEREO_DEFAULTS__;
@@ -23,8 +23,9 @@ function (event, funcs) {
         if (x > 1-edge/2) return hfOff;
         return Math.max(40, Math.min(16000, 40 * Math.pow(400,(x-edge)/(1-2*edge))));
     }
-    const db = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(1) + " dB";
+    const ratio = n => (100-Math.round(n))+":"+Math.round(n);
     function limit(key,n) {
+        if (key === "mix") return Math.max(0, Math.min(100,n));
         if (key === "bass_hz") return n <= 0 ? bassOff : Math.max(40,Math.min(400,Math.round(n)));
         if (key === "hf_hz") return n >= hfOff ? hfOff : Math.min(16000,Math.max(2000,Math.round(n)));
         return Math.max(0, Math.min(12, Math.round(n*10)/10));
@@ -51,14 +52,15 @@ function (event, funcs) {
             g.setAttribute("aria-valuetext", label);
             outputs[i].textContent = label;
         });
-        const gain = off || bypass ? 0 : values.hf_fix;
-        reading.textContent = values.hf_fix.toFixed(1) + " dB";
-        mid.textContent = db(gain);
-        side.textContent = db(-gain);
+        const wet = bypass ? 0 : values.mix;
+        const fade = values.hf_fix/12;
+        reading.textContent = Math.round(100*fade) + "%";
+        fullMix.textContent = ratio(wet);
+        hfMix.textContent = ratio(wet*(off ? 1 : 1-fade));
         pot.style.setProperty("--angle", (values.hf_fix*20-120)+"deg");
         pot.querySelector(".dt-arc").setAttribute("stroke-dasharray",values.hf_fix+" 12");
         pot.setAttribute("aria-valuenow", values.hf_fix);
-        pot.setAttribute("aria-valuetext",off ? "Off" : reading.textContent+", Mid "+mid.textContent+", Side "+side.textContent);
+        pot.setAttribute("aria-valuetext",off ? "Off" : reading.textContent+" fade, high mix "+hfMix.textContent);
         for (const control of [...grips,pot]) {
             const locked = control === pot && off;
             control.tabIndex = locked ? -1 : 0;
@@ -84,7 +86,7 @@ function (event, funcs) {
         data.setStereo(key,next);
         funcs.set_port_value(key,next);
     }
-    [bassOff,40,80,120,200,400,700,1000,2000,4000,5500,10000,16000,hfOff].forEach(hz => {
+    [bassOff,40,80,120,defaults.bass_hz,400,700,1000,2000,4000,5500,10000,16000,hfOff].forEach(hz => {
         const tick = document.createElement("i");
         tick.style.left = 100 * at(hz) + "%";
         tick.textContent = hz === bassOff || hz === hfOff ? "Off" : hz >= 1000 ? hz / 1000 + "k" : hz;
