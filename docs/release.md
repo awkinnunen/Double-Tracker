@@ -1,8 +1,8 @@
 Double Tracker 0.3.0 gives each new instance independent timing, tuning and touch. Try three fresh instances before four amp models, or use one to widen a bass part.
 
-- **Bass Mono** starts at 280 Hz. Mix reads **original:double** and starts at 55:45.
+- **Bass Mono** starts at 200 Hz. Mix reads **original:double** and starts at 55:45.
 - **HF Correlation Fix** fades the high-frequency double toward the original. The default 75% fade targets 89:11 above the 5.5 kHz transition. The panel displays both balances.
-- **[Try the demo](https://awkinnunen.github.io/audio-plugins/#double-tracker)** with the new Tight Pick guitar loop or the Bright Pick bass. Switch HF Fix in and out on the same take, or choose New take to change the seed.
+- **[Try the demo](https://awkinnunen.github.io/audio-plugins/#double-tracker)** with the new Tight Pick guitar loop or the Bright Pick bass. The browser has its own listening preset with Bass Mono at 280 Hz and HF Fix at 8 kHz / 100%. Switch HF Fix in and out on the same take, or choose New take to change the seed.
 
 **Updating existing sessions**
 The HF control keeps its stored 0–12 range. A saved value of 9 now means 75% fade, so the high end of existing sessions may change. The plug-in IDs and port order are unchanged. A host that recalls the full plug-in state can restore the seed. Boards saved without a seed start with a new one. On MOD, back up your boards, turn the volume down and switch to another board before updating.

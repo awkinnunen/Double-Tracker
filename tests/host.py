@@ -22,7 +22,7 @@ for sr in (44100,48000,88200,96000,192000):
     print('PASS',sr,'Hz, peak',np.max(abs(y)),flush=True)
 if not path.endswith('.component'):
     assert abs(float(p.timing)-15)<.01 and abs(float(p.width)-55)<.01
-    assert abs(p.parameters['bass_mono'].raw_value-.7)<1e-5
+    assert abs(p.parameters['bass_mono'].raw_value-.5)<1e-5
     mix=next(param for param in p._parameters if param.name=='Mix')
     for n in range(101):
         text=mix.get_text_for_raw_value(n/100)

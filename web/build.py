@@ -20,7 +20,7 @@ with wave.open(str(web/'tight-pick.wav'),'rb') as guitar:
 worker=worker.replace('__DRY__',encoded(bytes(preview.source)))
 worker=worker.replace('__CONTROL_KEYS__',json.dumps([p[0] for p in controls]))
 worker=worker.replace('__METER_COUNT__',str(len(meters)))
-html=preview.page('__RENDERER__').decode()
+html=preview.page('__RENDERER__',approved['browser_overrides']).decode()
 assert 'fetch(' not in html and '127.0.0.1' not in html
 out=web/'dist'
 out.mkdir(exist_ok=True)
@@ -36,6 +36,7 @@ for old,new in [
     ('Esikuuntelun yhteys katkesi','Audio unavailable. Reload to try again.'),
     ("t.toFixed(2).replace('.',',')","t.toFixed(2)"),
     ('Aloita pienellä äänenvoimakkuudella.','Start with the volume low.'),
+    ('Soittimen oletukset ovat 280 Hz ja 8 kHz / 100 %. Plugarissa ne ovat 200 Hz ja 5,5 kHz / 75 %.','The demo starts at 280 Hz and 8 kHz / 100%. The plug-in starts at 200 Hz and 5.5 kHz / 75%.'),
     ('Uusi kitaraotto on luotu OpenAI Soundilla.','The guitar sample was created with OpenAI Sound.'),
     ('Sama raita ja siemen säilyvät säätöjä vaihtaessa.','Changing a control keeps the same track and seed.'),
     ('Pidä Mono Check pohjassa kuunnellaksesi monona.','Hold Mono Check to listen in mono.'),

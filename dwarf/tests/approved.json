@@ -8,12 +8,17 @@
     "width": 55,
     "mix": 45,
     "output": 0,
-    "bass_hz": 280,
+    "bass_hz": 200,
     "hf_hz": 5500,
     "hf_fix": 9,
     "mono_check": 0,
     "enabled": 1
   },
-  "pick_pcm_f32le_planar_sha256": "068625dcc49e22f82fb43cd9897b5889ab85e41a33c7aed1fb6ec94683cf6bef",
-  "guitar_pcm_f32le_planar_sha256": "a6b95dfcea9245fbd853528e8a3f0fb10c1f99f86046cdd7995cac21d05a9798"
+  "pick_pcm_f32le_planar_sha256": "a5a50884dda579f17f6ed4013d8865f51bab0bcdc308d2b69b35708449634673",
+  "guitar_pcm_f32le_planar_sha256": "25892a5ceac900e2278ea5e08f6e84b61b893c58c660c752104c287518200a82",
+  "browser_overrides": {
+    "bass_hz": 280,
+    "hf_hz": 8000,
+    "hf_fix": 12
+  }
 }

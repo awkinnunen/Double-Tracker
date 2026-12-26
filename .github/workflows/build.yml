@@ -17,24 +17,7 @@ concurrency:
   group: double-tracker-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  cancel-superseded:
-    if: github.event_name == 'push' && github.event.before == '70eaf2cbb811531e10f003408ee791f0a49719ff'
-    runs-on: ubuntu-24.04
-    permissions:
-      actions: write
-    steps:
-      - name: Stop the pending release with the superseded bass preset
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          job="repos/$GITHUB_REPOSITORY/actions/runs/51986357036"
-          test "$(gh api "$job" --jq .head_sha)" = "70eaf2cbb811531e10f003408ee791f0a49719ff"
-          if test "$(gh api "$job" --jq .status)" != completed; then
-            gh api --method POST "$job/cancel"
-          fi
   build:
-    if: github.event.head_commit.message != 'Hold the pending release for the revised factory preset'
     strategy:
       fail-fast: false
       matrix:
@@ -92,7 +75,7 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
   release:
-    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || github.event.head_commit.message == 'Prepare Linux verification directory and release Double Tracker 0.3.0')
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || github.event.head_commit.message == 'Release Double Tracker 0.3.0 with separate demo settings')
     needs: build
     runs-on: ubuntu-24.04
     permissions:

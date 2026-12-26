@@ -6,7 +6,7 @@ namespace dt {
 
 // Local listening controls. The input pair is the unmodified B output.
 struct StereoControls {
-    float bassHz = 280;           // 0 = full bypass of the crossover, or 40..400
+    float bassHz = 200;           // 0 = full bypass of the crossover, or 40..400
     float bodyPercent = 200;      // 0..300, 100 is neutral
     bool mono = false;            // monitor after processing
     bool reference = false;       // temporarily hear B with both controls bypassed

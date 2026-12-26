@@ -12,7 +12,7 @@ Create a second performance from a single bass or guitar take. Double Tracker fo
 
 **HF Correlation Fix** fades the high-frequency double toward the original. The panel shows the main Mix and the target HF balance, original first. At the default 55:45 Mix, a 75% fade gives about 89:11 well above 5.5 kHz. The transition is gradual. Existing sessions can sound different. The stored `hf_fix` range remains 0–12, with 9 now mapped to 75% fade. Set it to zero to switch off the correction.
 
-**Bass Mono** starts at 280 Hz. The Default preset on MOD uses the same controls as the browser and desktop plug-ins. Saved Bass Mono values still work.
+**Bass Mono** starts at 200 Hz in the plug-ins and the MOD Default preset. The browser demo uses a separate listening preset with Bass Mono at 280 Hz and HF Fix at 8 kHz / 100%. Reset restores the defaults for the version you are using.
 
 ## Disclaimer & Safety Notice
 
@@ -47,11 +47,11 @@ On Dwarf, route one input to the effect and use both outputs. The original Dwarf
 
 Play [**A · Tight Pick**](downloads/DoubleTracker-Tight-Pick.wav) or select [**Bright Pick**](downloads/DoubleTracker-Kirkas-plektra.wav) for bass. Toggle **HF Fix** to compare the same take with and without the fade. **New take** changes the seed. The back arrow recalls the previous take. Hold **Mono Check** to compare the sum. The correlation meter measures the output. If the bass loses weight in mono, try raising Bass Mono or reducing Width. Double-click a control to reset it.
 
-| Control | Default | What to listen for |
+| Control | Plug-in default | What to listen for |
 | --- | --- | --- |
 | Timing and Variation | 15 ms, ±3 ms | Separation between attacks. Faster playing narrows the variation. |
 | Detune and Touch | ±3 cents, 50% | Small pitch differences and changing pick emphasis. |
-| Bass Mono | 280 Hz | The low band comes from the original performance. Move fully left to switch it off. |
+| Bass Mono | 200 Hz | The low band comes from the original performance. Move fully left to switch it off. |
 | Body Width and Width | 200%, 55% | Shape the body of the instrument first, then set the overall stereo spread. |
 | Mix and Output | 55:45, 0 dB | Mix shows original first and double second, from 100:0 to 0:100. The stored control still runs from 0 to 100. Bass Mono keeps the low end from the original. |
 | HF Correlation Fix | 5.5 kHz, 75% | Fade the double toward the original in the upper band. Move frequency fully right or set the amount to 0% to switch it off. |

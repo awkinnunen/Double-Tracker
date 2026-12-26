@@ -108,7 +108,7 @@ void tests(unsigned rate){
             lo[i]=float(.16*std::sin(2*pi*t*187));
         }
     }
-    check(p::initial[p::bass_hz]==280 && p::initial[p::hf_fix]==9,"approved defaults");
+    check(p::initial[p::bass_hz]==200 && p::initial[p::hf_hz]==5500 && p::initial[p::hf_fix]==9,"approved defaults");
     Host a(rate),b(rate),c(rate),restored(rate),plain(rate,false);
     a.split();b.split();c.split();restored.split();plain.split();
     const int32_t s=a.save();

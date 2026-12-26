@@ -17,7 +17,7 @@ knobs = [
     ('output',     'Output',     -12,  0,   6, 'db', .1),
 ]
 controls = knobs + [
-    ('bass_hz',    'Bass Mono',    0, 280, 400, 'hz', 1),
+    ('bass_hz',    'Bass Mono',    0, 200, 400, 'hz', 1),
     ('hf_hz',      'HF Fix Freq',  2000,5500,20000, 'hz', 1),
     ('hf_fix',     'HF Double Fade', 0, 9, 12, '', .1),
     ('mono_check', 'Mono Check',   0,  0,   1, '', 1),

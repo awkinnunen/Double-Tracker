@@ -24,18 +24,32 @@ def knob(p):
         <output>{display}</output>
       </div>"""
 
-def generate():
-    dest.mkdir(exist_ok=True,parents=True)
-    icon=(src/'icon.html').read_text().replace('__LOWER__',(src/'stereo.html').read_text())
+def assets(overrides=None):
+    stereo={p[0]:p[3] for p in [*controls[8:11],knobs[6]]}
+    if overrides:
+        assert overrides.keys() <= {'bass_hz','hf_hz','hf_fix'}
+        stereo.update(overrides)
+    hf_mix=int(stereo['mix']*(1-stereo['hf_fix']/12)+.5)
+    lower=(src/'stereo.html').read_text()
+    for name,value in dict(BASS_HZ=stereo['bass_hz'],HF_HZ=stereo['hf_hz'],
+                           HF_KHZ=f"{stereo['hf_hz']/1000:g}",HF_FIX=stereo['hf_fix'],
+                           HF_MIX=f"{100-hf_mix}:{hf_mix}",
+                           HF_PERCENT=round(100*stereo['hf_fix']/12)).items():
+        lower=lower.replace('__'+name+'__',str(value))
+    icon=(src/'icon.html').read_text().replace('__LOWER__',lower)
     icon=icon.replace('__GRID__',''.join(f'M{480*i/SLOTS:g} 0v96' for i in range(SLOTS)))
     icon=icon.replace('__COLUMNS__','<path/>'*SLOTS)
     for tag,group in [('VOICE',knobs[:4]),('FIELD',knobs[4:])]:
         icon=icon.replace('__'+tag+'__',''.join(map(knob,group)))
     css=(src/'style.css').read_text()+(src/'stereo.css').read_text()
     js=(src/'panel.js').read_text().replace('__STEREO_JS__',(src/'stereo.js').read_text().strip())
-    js=js.replace('__STEREO_DEFAULTS__',json.dumps({p[0]:p[3] for p in [*controls[8:11],knobs[6]]}))
+    js=js.replace('__STEREO_DEFAULTS__',json.dumps(stereo))
     js=js.replace('__SLOTS__',str(SLOTS)).replace('__KNOBS__',json.dumps(knobs))
-    for filename,s in [('icon.html',icon),('style.css',css),('panel.js',js)]:
+    return {'icon.html':icon,'style.css':css,'panel.js':js}
+
+def generate():
+    dest.mkdir(exist_ok=True,parents=True)
+    for filename,s in assets().items():
         (dest/filename).write_text(s)
 if __name__=='__main__':
     generate()

@@ -86,7 +86,7 @@ function (event, funcs) {
         data.setStereo(key,next);
         funcs.set_port_value(key,next);
     }
-    [bassOff,40,80,120,defaults.bass_hz,400,700,1000,2000,4000,5500,10000,16000,hfOff].forEach(hz => {
+    [bassOff,40,80,120,defaults.bass_hz,400,700,1000,2000,4000,defaults.hf_hz,10000,16000,hfOff].forEach(hz => {
         const tick = document.createElement("i");
         tick.style.left = 100 * at(hz) + "%";
         tick.textContent = hz === bassOff || hz === hfOff ? "Off" : hz >= 1000 ? hz / 1000 + "k" : hz;
